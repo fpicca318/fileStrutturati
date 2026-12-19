@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>File e CSV in Python</title>
-<meta name="claude:search" content="Web app didattica in italiano su file di testo e file CSV in Python, per studenti di informatica. Contiene teoria in 9 lezioni, simulatore passo-passo che legge e scrive magazzino.csv, flashcard di ripasso, 33 sfide di codice con esempi su rubrica, voti, biblioteca, diario e classifica, e test da 20 domande con suggerimenti. Simile a un ripasso interattivo del capitolo File strutturati.">
+<meta name="claude:search" content="Web app didattica in italiano su file di testo e file CSV in Python, per studenti di informatica. Contiene teoria in 9 lezioni, simulatore passo-passo che legge e scrive magazzino.csv, flashcard di ripasso, 33 sfide di codice con esempi su rubrica, voti, biblioteca, diario e classifica, e test da 20 domande con suggerimenti. Simile a un ripasso interattivo del capitolo 5.3 File strutturati.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -177,6 +177,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:1.6rem;min-height:15rem;display:flex;flex-direction:column;justify-content:center;gap:.6rem}
 .face.front{background:var(--surface);border:2px solid var(--line)}
 .face.back{background:var(--amber-soft);border:2px solid var(--amber);transform:rotateY(180deg)}
+.fcimg{display:block;width:100%;max-width:25rem;height:auto;margin:0 auto}
 .face .tag{font:600 .74rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2)}
 .face .big{font:700 1.35rem/1.3 var(--font-display)}
 .face .ans{font-size:1.1rem}
@@ -253,7 +254,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <header class="top">
   <div class="wrap grid">
     <div>
-      <p class="kicker">File strutturati</p>
+      <p class="kicker">5.3 · File strutturati</p>
       <h1>File di testo e CSV in Python</h1>
       <p class="lead">Impari a leggere e scrivere i dati di un negozio di abbigliamento. Ogni prodotto sta in una riga del file <code>magazzino.csv</code>, e adesso ha anche un codice.</p>
       <div class="prefs" role="group" aria-label="Impostazioni di lettura">
@@ -940,6 +941,202 @@ var FC=[
  {t:T5,q:'Come si scrive un campo numerico in un CSV?',a:'Lo si converte in stringa con str(), perché il record è una stringa.'}
 ];
 FC.forEach(function(c,i){c.id='c'+i});
+
+/* ---------- illustrazioni delle flashcard (SVG, colori dai token del tema) ---------- */
+var CV={ink:'var(--ink)',ink2:'var(--ink-2)',line:'var(--line)',surf:'var(--surface)',surf2:'var(--surface-2)',acc:'var(--accent)',amber:'var(--amber)',amberS:'var(--amber-soft)',good:'var(--good)',goodS:'var(--good-soft)',bad:'var(--bad)',badS:'var(--bad-soft)',code:'var(--code-bg)',num:'var(--t-n)',str:'var(--t-s)',amberInk:'var(--amber-ink)'};
+var FCOL=['var(--fa)','var(--fb)','var(--fc)','var(--fd)'],FBG=['var(--fa-s)','var(--fb-s)','var(--fc-s)','var(--fd-s)'];
+function sR(x,y,w,h,fill,stroke,r,dash){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(r==null?6:r)+'" style="fill:'+fill+';stroke:'+(stroke||'none')+';stroke-width:1.5'+(dash?';stroke-dasharray:4 3':'')+'"/>'}
+function sT(x,y,t,o){o=o||{};return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'start')+'"'+(o.tl?' textLength="'+o.tl+'" lengthAdjust="spacingAndGlyphs"':'')+' style="font:'+(o.w||400)+' '+(o.s||11)+'px '+(o.f||'var(--font-mono)')+';fill:'+(o.c||CV.ink)+(o.op?';opacity:'+o.op:'')+'">'+esc(t)+'</text>'}
+function sL(t,x,y,o){o=o||{};o.f='var(--font-body)';o.w=o.w||700;o.s=o.s||12;return sT(x,y,t,o)}
+function sA(x1,y1,x2,y2,c){var a=Math.atan2(y2-y1,x2-x1),k=7;
+  var p1=(x2-k*Math.cos(a-.45)).toFixed(1)+','+(y2-k*Math.sin(a-.45)).toFixed(1),p2=(x2-k*Math.cos(a+.45)).toFixed(1)+','+(y2-k*Math.sin(a+.45)).toFixed(1);
+  return '<line x1="'+x1+'" y1="'+y1+'" x2="'+(x2-3*Math.cos(a)).toFixed(1)+'" y2="'+(y2-3*Math.sin(a)).toFixed(1)+'" style="stroke:'+c+';stroke-width:2"/><polygon points="'+x2+','+y2+' '+p1+' '+p2+'" style="fill:'+c+'"/>'}
+function sDoc(x,y,w,h,fill,stroke){var f=14;return '<path d="M'+x+' '+y+'h'+(w-f)+'l'+f+' '+f+'v'+(h-f)+'h'+(-w)+'z" style="fill:'+fill+';stroke:'+stroke+';stroke-width:2"/><path d="M'+(x+w-f)+' '+y+'v'+f+'h'+f+'" style="fill:none;stroke:'+stroke+';stroke-width:2"/>'}
+function sFields(x,y,line,fs){
+  var parts=line.split(','),h='<text x="'+x+'" y="'+y+'" style="font:400 '+fs+'px var(--font-mono)">';
+  parts.forEach(function(p,i){h+='<tspan style="fill:'+FCOL[i%4]+'">'+esc(p)+'</tspan>';if(i<parts.length-1)h+='<tspan style="fill:var(--ink-2)">,</tspan>'});
+  return h+'</text>';
+}
+function sPtr(x,y){return '<text x="'+x+'" y="'+y+'" style="font:700 12px var(--font-body);fill:'+CV.acc+'">▶</text>'}
+function sRows(x,y,w,lines,o){
+  o=o||{};var rh=22,fs=o.fs||10,n=lines.length,eof=o.eof!==false,h=rh*(n+(eof?1:0))+4,out=sR(x,y,w,h,CV.surf,CV.line,8);
+  lines.forEach(function(l,i){
+    var yy=y+2+i*rh;
+    if(o.hl===i)out+=sR(x+2,yy,w-4,rh,CV.amberS,'none',4);
+    if(o.nw!=null&&i>=o.nw)out+=sR(x+2,yy,w-4,rh,CV.goodS,'none',4);
+    if(o.ptr===i)out+=sPtr(x+8,yy+15);
+    out+=sFields(x+24,yy+15,l,fs);
+    if(o.eol!==false){var ex=o.hlEol===i;out+=sR(x+w-30,yy+4,24,14,ex?CV.amber:CV.surf2,ex?CV.ink:'none',4)+sT(x+w-18,yy+14.5,'\\n',{a:'middle',s:9.5,c:ex?CV.amberInk:CV.ink2,w:ex?700:400})}
+  });
+  if(eof){
+    var ye=y+2+n*rh;
+    if(o.hlEof)out+=sR(x+2,ye,w-4,rh,CV.amberS,'none',4);
+    if(o.ptr===n)out+=sPtr(x+8,ye+15);
+    out+=sT(x+24,ye+15,'EOF',{s:fs,c:CV.ink2});
+    if(o.eol!==false)out+=sR(x+w-30,ye+4,24,14,o.hlEof?CV.amber:CV.surf2,o.hlEof?CV.ink:'none',4)+sT(x+w-18,ye+14.5,'""',{a:'middle',s:9.5,c:o.hlEof?CV.amberInk:CV.ink2,w:o.hlEof?700:400});
+  }
+  return out;
+}
+function sBoxes(y,h,vals,o){
+  o=o||{};var out='',x=12;
+  vals.forEach(function(v,i){
+    var on=o.on==null||o.on===i;
+    out+=sR(x,y,78,h,FBG[i],o.on===i?CV.ink:'none',8)+sT(x+39,y+h/2+4,v,{a:'middle',s:10.5,c:FCOL[i],w:o.on===i?700:400,op:on?1:.45});
+    if(o.idx)out+=sL(String(i),x+39,y+h+16,{a:'middle',s:12,c:o.on===i?CV.ink:CV.ink2});
+    x+=86;
+  });
+  return out;
+}
+var LN=['codice,nome,descrizione,prezzo','P001,maglietta,t-shirt blu,8.50€','P002,cappello,cappellino,7.00€'];
+var LN4=LN.concat(['P003,jeans,jeans slim,11.95€']);
+function sPath(s,mode){
+  var cw=10.2,fs=17,y=58,x=42,o='';
+  var parts=[['C:\\Users\\sara\\',FCOL[3],FBG[3],'cartella'],['magazzino',FCOL[0],FBG[0],'nome'],['.csv',FCOL[1],FBG[1],'estensione']];
+  parts.forEach(function(p,i){
+    var w=p[0].length*cw,on=s&&(mode==='all'||(mode==='ext'&&i===2));
+    if(on)o+=sR(x-2,y-fs+1,w+4,fs+8,p[2],'none',4);
+    o+=sT(x,y,p[0],{s:fs,tl:w,c:on?p[1]:CV.ink,w:on?700:400});
+    if(on)o+='<path d="M'+x+' '+(y+16)+'v6h'+w+'v-6" style="fill:none;stroke:'+p[1]+';stroke-width:2"/>'+sL(p[3],x+w/2,y+40,{a:'middle',c:p[1],s:12});
+    x+=w;
+  });
+  if(!s)o+=sL(mode==='ext'?'Quale parte è l\'estensione?':'Quali sono le parti?',180,116,{a:'middle',s:12,c:CV.ink2});
+  return o;
+}
+var FCD=[
+ /* 0 file */
+ function(s){var o=sR(10,16,118,76,CV.surf2,CV.line,10,true)+sL('Programma (RAM)',69,34,{a:'middle',s:11})+sT(69,56,'prodotti = [...]',{a:'middle',s:10,op:s?.45:1})+sT(69,74,'x = 3',{a:'middle',s:10,op:s?.45:1});
+  if(s)o+=sL('si svuota alla fine',69,110,{a:'middle',s:10.5,c:CV.bad});
+  o+=sA(134,54,214,54,CV.acc)+sL('salva',174,46,{a:'middle',s:11,c:CV.acc});
+  o+=sDoc(226,16,76,92,CV.surf,CV.acc)+sT(264,58,'magazzino',{a:'middle',s:9.5})+sT(264,71,'.csv',{a:'middle',s:9.5,c:FCOL[1]});
+  o+=s?sL('✓ resta salvato',264,128,{a:'middle',s:11,c:CV.good})+sL('(persistente)',264,143,{a:'middle',s:10.5,c:CV.good}):sL('?',264,132,{a:'middle',s:16,c:CV.ink2});
+  return o},
+ /* 1 tre parti */
+ function(s){return sPath(s,'all')},
+ /* 2 estensione */
+ function(s){return sPath(s,'ext')},
+ /* 3 .txt */
+ function(s){var o=sDoc(40,12,100,126,CV.surf,CV.ink2);
+  [30,48,66,84,102].forEach(function(yy,i){o+=sR(54,yy+6,[64,72,48,70,34][i],7,CV.surf2,'none',3)});
+  o+=sR(160,26,74,28,CV.amber,'none',8)+sT(197,46,'.txt',{a:'middle',s:15,w:600,c:CV.amberInk});
+  o+=s?sL('testo libero,',160,84,{s:12})+sL('nessuna struttura',160,102,{s:12})+sL('ben definita',160,120,{s:12}):sL('?',160,96,{s:18,c:CV.ink2});
+  return o},
+ /* 4 CSV */
+ function(s){var o=sRows(10,6,340,LN.slice(0,2),{fs:11,eof:false});
+  o+=sA(180,58,180,76,CV.ink2);
+  var xs=[20,80,164,274,340],tx=['codice','nome','descrizione','prezzo'],tv=['P001','maglietta','t-shirt blu','8.50€'];
+  for(var i=0;i<4;i++){o+=sR(xs[i],80,xs[i+1]-xs[i],20,FBG[i],CV.line,0)+sT((xs[i]+xs[i+1])/2,94,tx[i],{a:'middle',s:10.5,c:FCOL[i],w:700})+sR(xs[i],100,xs[i+1]-xs[i],20,CV.surf,CV.line,0)+sT((xs[i]+xs[i+1])/2,114,tv[i],{a:'middle',s:10.5,c:FCOL[i]})}
+  o+=s?sL('C = Comma (virgola) · S = Separated · V = Values',180,141,{a:'middle',s:11}):sL('CSV = ?',180,141,{a:'middle',s:13,c:CV.ink2});
+  return o},
+ /* 5 puntatore */
+ function(s){var o=sRows(8,8,256,LN,{ptr:1});
+  o+=s?sL('◀ puntatore',274,46,{c:CV.acc,s:12})+sL('posizione corrente nel file',180,124,{a:'middle',s:11,w:400,c:CV.ink2}):sL('?',282,46,{s:18,c:CV.ink2});
+  return o},
+ /* 6 EOL */
+ function(s){var o=sRows(8,8,256,LN,{hlEol:1});
+  o+=s?sL('◀ EOL = \\n',274,46,{s:12})+sL('fine della riga (newline = nuova riga)',180,124,{a:'middle',s:11,w:400,c:CV.ink2}):sL('?',282,46,{s:18,c:CV.ink2});
+  return o},
+ /* 7 EOF */
+ function(s){var o=sRows(8,8,256,LN,{hlEof:true});
+  o+=s?sL('◀ EOF = ""',274,91,{s:12})+sL('fine del file: stringa vuota',180,124,{a:'middle',s:11,w:400,c:CV.ink2}):sL('?',282,91,{s:18,c:CV.ink2});
+  return o},
+ /* 8 puntatore dopo "r" */
+ function(s){var o=sRows(8,8,256,LN,{ptr:0});
+  o+=sT(180,124,'p = open("magazzino.csv", "r")',{a:'middle',s:11});
+  o+=s?sL('◀ inizio',274,23,{c:CV.acc,s:12}):sL('?',282,23,{s:18,c:CV.ink2});
+  return o},
+ /* 9 puntatore dopo "a" */
+ function(s){var o=sRows(8,8,256,LN,{ptr:3});
+  o+=sT(180,124,'p = open("magazzino.csv", "a")',{a:'middle',s:11});
+  o+=s?sL('◀ fine',274,91,{c:CV.acc,s:12}):sL('?',282,91,{s:18,c:CV.ink2});
+  return o},
+ /* 10 "r" */
+ function(s){var o=sRows(8,8,256,LN,{ptr:0});
+  o+='<ellipse cx="316" cy="46" rx="26" ry="15" style="fill:'+CV.surf+';stroke:'+CV.ink2+';stroke-width:2"/><circle cx="316" cy="46" r="8" style="fill:'+CV.acc+'"/><circle cx="313" cy="43" r="2.5" style="fill:'+CV.surf+'"/>';
+  o+=sL('r = read',316,84,{a:'middle',s:12});
+  o+=s?sL('solo lettura',316,100,{a:'middle',s:11,c:CV.acc})+sL('file assente: eccezione!',180,128,{a:'middle',s:12,c:CV.bad}):sL('?',316,106,{a:'middle',s:16,c:CV.ink2});
+  return o},
+ /* 11 "a" */
+ function(s){var o=sRows(8,6,256,LN4,{nw:3});
+  o+=sL('a = append',274,23,{s:12});
+  o+=s?sL('◀ nuova riga',274,91,{c:CV.good,s:12})+sL('in fondo',274,106,{c:CV.good,s:11}):sL('?',282,95,{s:18,c:CV.ink2});
+  return o},
+ /* 12 "w" */
+ function(s){var o=sL('prima',86,10,{a:'middle',s:11,c:CV.ink2})+sL('dopo',272,10,{a:'middle',s:11,c:CV.ink2});
+  o+=sRows(6,16,160,['codice,nome,prezzo','P001,maglietta,8.50€','P002,cappello,7.00€'],{fs:9.5,eol:false,eof:false});
+  o+=sA(172,50,194,50,CV.ink2)+sL('w',183,42,{a:'middle',s:12});
+  o+=sRows(198,16,152,['P006,calze,3.50€'],{fs:9.5,eol:false,eof:false,nw:0});
+  o+=s?sL('il vecchio contenuto sparisce:',180,116,{a:'middle',s:12,c:CV.bad})+sL('"w" sovrascrive il file',180,134,{a:'middle',s:12,c:CV.bad}):sL('w = write',180,124,{a:'middle',s:13,c:CV.ink2});
+  return o},
+ /* 13 open */
+ function(s){var o=sR(10,10,340,30,CV.code,'none',8)+'<text x="24" y="30" style="font:400 13px var(--font-mono);fill:'+CV.ink+'">p = <tspan style="fill:var(--t-b)">open</tspan>(<tspan style="fill:var(--t-s)">"magazzino.csv"</tspan>, <tspan style="fill:var(--t-s)">"r"</tspan>)</text>';
+  o+=sDoc(40,56,64,84,CV.surf,CV.acc)+sPtr(54,92)+sT(72,110,'file',{a:'middle',s:10,c:CV.ink2});
+  o+=sA(196,98,112,98,CV.acc)+sR(198,84,96,28,CV.acc,'none',8)+sT(246,103,s?'p':'?',{a:'middle',s:15,w:600,c:'var(--accent-ink)'});
+  if(s)o+=sA(246,44,246,80,CV.ink2)+sL('open restituisce',254,64,{s:11})+sL('il puntatore al file',246,134,{a:'middle',s:12,c:CV.acc});
+  return o},
+ /* 14 close */
+ function(s){var o=sDoc(40,24,76,100,CV.surf,CV.acc)+sT(78,80,'magazzino',{a:'middle',s:9.5})+sT(78,93,'.csv',{a:'middle',s:9.5,c:FCOL[1]});
+  o+=sR(164,78,50,38,CV.amber,CV.ink,6)+'<path d="M174 78 v-14 a15 15 0 0 1 30 0'+(s?' v14':' v4')+'" style="fill:none;stroke:'+CV.ink+';stroke-width:4;stroke-linecap:round"/><circle cx="189" cy="95" r="4" style="fill:'+CV.ink+'"/>';
+  o+=s?sR(236,72,100,30,CV.code,'none',8)+sT(286,92,'p.close()',{a:'middle',s:13})+sL('✓ file chiuso',286,126,{a:'middle',s:12,c:CV.good}):sL('?',286,100,{a:'middle',s:20,c:CV.ink2});
+  return o},
+ /* 15 record */
+ function(s){var o=sRows(10,6,340,LN,{hl:1,fs:11});
+  o+=sR(10,106,340,26,CV.code,'none',8)+(s?sT(180,123,"('P001', 'maglietta', 't-shirt blu', '8.50€')",{a:'middle',s:11}):sT(180,124,'?',{a:'middle',s:15,c:CV.ink2}));
+  o+=s?sL('un record = una riga = come una tupla',180,146,{a:'middle',s:12}):sL('Che cos\'è la riga evidenziata?',180,146,{a:'middle',s:12,c:CV.ink2});
+  return o},
+ /* 16 intestazione */
+ function(s){var o=sRows(8,8,256,LN,{hl:0});
+  o+=s?sL('◀ intestazione',274,23,{c:FCOL[0],s:12}):sL('?',282,25,{s:18,c:CV.ink2});
+  o+=s?sL('i nomi delle colonne della tabella',180,124,{a:'middle',s:12,w:400,c:CV.ink2}):'';
+  return o},
+ /* 17 codice unico */
+ function(s){var o=sRows(8,6,256,LN4,{});
+  for(var i=0;i<3;i++){o+=sR(278,30+i*22,64,16,FBG[0],FCOL[0],8)+sT(310,42+i*22,'P00'+(i+1),{a:'middle',s:10.5,c:FCOL[0],w:600})}
+  o+=sL('codice',310,22,{a:'middle',s:11,c:FCOL[0]});
+  o+=s?sL('ogni prodotto ha un codice diverso: è unico',180,142,{a:'middle',s:12}):sL('Che cosa identifica un prodotto?',180,142,{a:'middle',s:12,c:CV.ink2});
+  return o},
+ /* 18 strip */
+ function(s){var o=sR(10,12,250,28,CV.code,'none',8)+sFields(22,31,'P001,maglietta,8.50€',12);
+  o+=sR(168,19,28,14,s?CV.badS:CV.amber,s?CV.bad:CV.ink,4)+sT(182,30,'\\n',{a:'middle',s:10.5,c:s?CV.bad:CV.amberInk,w:700});
+  if(s)o+='<line x1="170" y1="34" x2="194" y2="18" style="stroke:'+CV.bad+';stroke-width:2"/>';
+  o+=sA(135,46,135,82,CV.acc)+(s?sT(146,70,'.strip("\\n")',{s:12,c:CV.acc}):sL('?',146,70,{s:16,c:CV.ink2}));
+  o+=sR(10,88,250,28,CV.code,'none',8)+sFields(22,107,'P001,maglietta,8.50€',12);
+  o+=s?sL('senza EOL',270,106,{s:12,c:CV.good}):sL('?',270,108,{s:16,c:CV.ink2});
+  return o},
+ /* 19 split */
+ function(s){var o=sR(10,10,340,28,CV.code,'none',8)+sFields(22,29,'P001,maglietta,t-shirt blu,8.50€',12);
+  o+=sA(180,42,180,64,CV.acc)+sT(192,58,s?'.split(",")':'?',{s:s?12:16,c:s?CV.acc:CV.ink2});
+  if(s){o+=sBoxes(72,34,['P001','maglietta','t-shirt blu','8.50€'])+sL('una lista di 4 campi',180,128,{a:'middle',s:12})+sT(4,94,'[',{s:22,c:CV.ink2})+sT(354,94,']',{a:'end',s:22,c:CV.ink2})}
+  return o},
+ /* 20 riga[3] */
+ function(s){var o=sT(180,22,'riga[3]',{a:'middle',s:15,w:600})+sBoxes(36,34,['P003','jeans','jeans slim','11.95€'],{on:s?3:null,idx:true});
+  o+=s?sL('si conta da 0: il quarto campo ha indice 3',180,124,{a:'middle',s:12}):sL('Qual è il valore di riga[3]?',180,124,{a:'middle',s:12,c:CV.ink2});
+  return o},
+ /* 21 join */
+ function(s){var o=sBoxes(10,32,['P004','scarpe','mocassini','68.50€']);
+  o+=sA(180,48,180,70,CV.acc)+sT(192,64,s?'",".join(campi)':'?',{s:s?12:16,c:s?CV.acc:CV.ink2});
+  if(s)o+=sR(10,76,340,30,CV.code,'none',8)+sFields(24,96,'P004,scarpe,mocassini,68.50€',13)+sL('una sola stringa, campi separati da virgole',180,128,{a:'middle',s:12});
+  return o},
+ /* 22 \n prima di write */
+ function(s){var o=sL('senza "\\n"',10,16,{s:12,c:CV.bad})+sR(10,22,340,26,CV.badS,CV.bad,8)+sT(20,39,'P004,scarpe,68.50€P005,cintura,37.60€',{s:11});
+  if(s){o+=sL('con "\\n"',10,70,{s:12,c:CV.good})+sR(10,76,340,50,CV.goodS,CV.good,8);
+   o+=sFields(20,93,'P004,scarpe,68.50€',11)+sR(300,81,28,14,CV.surf2,'none',4)+sT(314,92,'\\n',{a:'middle',s:10.5,c:CV.ink2});
+   o+=sFields(20,115,'P005,cintura,37.60€',11)+sR(300,103,28,14,CV.surf2,'none',4)+sT(314,114,'\\n',{a:'middle',s:10.5,c:CV.ink2});
+   o+=sL('ogni record su una riga',180,144,{a:'middle',s:12})}
+  else o+=sL('i record sono attaccati: come separarli?',180,86,{a:'middle',s:13,c:CV.ink2});
+  return o},
+ /* 23 str() */
+ function(s){var o=sR(14,38,100,48,CV.surf2,CV.line,8)+sT(64,69,'68.5',{a:'middle',s:20,c:CV.num,w:600})+sL('numero (float)',64,104,{a:'middle',s:11,c:CV.ink2});
+  o+=sA(122,62,210,62,CV.acc)+sT(166,52,'str()',{a:'middle',s:13,c:CV.acc});
+  o+=sR(218,38,128,48,CV.surf,s?CV.good:CV.line,8)+sT(282,69,s?'"68.5"':'?',{a:'middle',s:s?20:22,c:s?CV.str:CV.ink2,w:600})+sL('stringa (str)',282,104,{a:'middle',s:11,c:CV.ink2});
+  o+=s?sL('join e write vogliono stringhe',180,134,{a:'middle',s:12}):'';
+  return o}
+];
+var FCALT=['Un programma in memoria RAM che si svuota e un file su disco che resta salvato','Un percorso diviso in cartella, nome ed estensione','Un percorso con l\'estensione .csv evidenziata','Un documento di testo libero con righe irregolari, estensione .txt','Una riga CSV e la tabella corrispondente, con i campi colorati','Un file con il puntatore sulla seconda riga','Un file con il simbolo di fine riga evidenziato','Un file con la riga di fine file evidenziata','Un file con il puntatore sulla prima riga','Un file con il puntatore dopo l\'ultima riga','Un file con l\'icona di un occhio: solo lettura','Un file con una riga nuova aggiunta in fondo','Un file con tre righe che viene sostituito da una sola riga nuova','Il codice open che restituisce un puntatore a un file','Un file con un lucchetto che si chiude','Una riga del file evidenziata e la sua tupla','La prima riga del file evidenziata come intestazione','Un elenco di codici prodotto tutti diversi','Una riga con il simbolo di fine riga che viene tolto','Una stringa che viene divisa in quattro campi','Quattro campi numerati da 0 a 3 con il quarto evidenziato','Quattro campi che vengono uniti in una stringa con le virgole','Due record attaccati contro due record su righe separate','Un numero che diventa una stringa con str()'];
+function fcImg(i,solved){
+  var fn=FCD[i];if(!fn)return '';
+  return '<svg class="fcimg" viewBox="0 0 360 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+esc(FCALT[i]||'')+'">'+fn(!!solved)+'</svg>';
+}
+
 var fc={filter:'all',deck:[],pos:0,flip:false};
 function fcBuild(keep){
   var d=FC.filter(function(c){return fc.filter==='all'||(fc.filter==='rev'?P.cards[c.id]==='r':c.t===fc.filter)});
@@ -963,8 +1160,8 @@ function fcDraw(){
   var c=fc.deck[fc.pos],st2=P.cards[c.id];
   $('#fc-info').textContent='Carta '+(fc.pos+1)+' di '+fc.deck.length+' · sai già '+known+' carte su '+FC.length+(st2==='k'?' · questa la sai':st2==='r'?' · questa è da ripassare':'');
   st.innerHTML='<button class="fcard'+(fc.flip?' flip':'')+'" id="fc-card" aria-label="Carta: '+esc(c.q)+'. Premi per girarla."><div class="fcin">'+
-    '<div class="face front"><span class="tag">'+esc(c.t)+' · domanda</span><span class="big">'+esc(c.q)+'</span><span class="tag">Tocca per girare</span></div>'+
-    '<div class="face back"><span class="tag">risposta</span><span class="ans">'+esc(c.a)+'</span></div></div></button>';
+    '<div class="face front"><span class="tag">'+esc(c.t)+' · domanda</span>'+fcImg(FC.indexOf(c),false)+'<span class="big">'+esc(c.q)+'</span><span class="tag">Tocca per girare</span></div>'+
+    '<div class="face back"><span class="tag">risposta</span>'+fcImg(FC.indexOf(c),true)+'<span class="ans">'+esc(c.a)+'</span></div></div></button>';
   $('#fc-card').addEventListener('click',fcFlip);
 }
 function fcFlip(){if(!fc.deck.length)return;fc.flip=!fc.flip;var c=$('#fc-card');if(c)c.classList.toggle('flip',fc.flip)}
