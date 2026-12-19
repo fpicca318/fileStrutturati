@@ -1,0 +1,1308 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>File e CSV in Python</title>
+<meta name="claude:search" content="Web app didattica in italiano su file di testo e file CSV in Python, per studenti di informatica. Contiene teoria in 9 lezioni, simulatore passo-passo che legge e scrive magazzino.csv, flashcard di ripasso, 33 sfide di codice con esempi su rubrica, voti, biblioteca, diario e classifica, e test da 20 domande con suggerimenti. Simile a un ripasso interattivo del capitolo File strutturati.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout concept: un quaderno di laboratorio a schede. Colonna centrale unica, una scheda per sezione,
+   lezioni numerate perche' sono una sequenza vera. Ogni campo del CSV ha un suo colore, usato ovunque. */
+:root{
+  --bg:#f3f6fb; --surface:#ffffff; --surface-2:#e8eff9; --ink:#12203a; --ink-2:#47587a; --line:#d3ddec;
+  --accent:#1d5fd0; --accent-ink:#ffffff; --amber:#f5b301; --amber-soft:#fff2c6; --amber-ink:#2b2000;
+  --code-bg:#e2edfb; --code-ink:#12203a;
+  --t-c:#c0262d; --t-s:#23772a; --t-k:#1d5fd0; --t-b:#a85200; --t-n:#7a3fb5;
+  --good:#17774a; --good-soft:#dcf3e5; --bad:#b3261e; --bad-soft:#fbe3e0;
+  --fa:#946000; --fa-s:#fff0c2; --fb:#1d5fd0; --fb-s:#dbe8fb; --fc:#12755a; --fc-s:#d4f0e6; --fd:#c2410c; --fd-s:#fde0d1;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --fs:17px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1424; --surface:#151f38; --surface-2:#1c2a49; --ink:#e8eefb; --ink-2:#a3b2d0; --line:#2a3a5f;
+    --accent:#76a8ff; --accent-ink:#0d1424; --amber:#f5b301; --amber-soft:#3a2f0a; --amber-ink:#2b2000;
+    --code-bg:#0f1c36; --code-ink:#e8eefb;
+    --t-c:#ff8f94; --t-s:#82d78d; --t-k:#80b2ff; --t-b:#ffb36b; --t-n:#cba6ff;
+    --good:#74dea3; --good-soft:#12342a; --bad:#ff9189; --bad-soft:#3d1815;
+    --fa:#ffc83d; --fa-s:#3a2f0a; --fb:#80b2ff; --fb-s:#15294c; --fc:#62dab3; --fc-s:#0f3429; --fd:#ff9f70; --fd-s:#3e2013;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1424; --surface:#151f38; --surface-2:#1c2a49; --ink:#e8eefb; --ink-2:#a3b2d0; --line:#2a3a5f;
+  --accent:#76a8ff; --accent-ink:#0d1424; --amber:#f5b301; --amber-soft:#3a2f0a; --amber-ink:#2b2000;
+  --code-bg:#0f1c36; --code-ink:#e8eefb;
+  --t-c:#ff8f94; --t-s:#82d78d; --t-k:#80b2ff; --t-b:#ffb36b; --t-n:#cba6ff;
+  --good:#74dea3; --good-soft:#12342a; --bad:#ff9189; --bad-soft:#3d1815;
+  --fa:#ffc83d; --fa-s:#3a2f0a; --fb:#80b2ff; --fb-s:#15294c; --fc:#62dab3; --fc-s:#0f3429; --fd:#ff9f70; --fd-s:#3e2013;
+  color-scheme:dark;
+}
+:root[data-big="1"]{--fs:20px}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:var(--fs)/1.6 var(--font-body);padding-block:0 3rem}
+:root[data-space="1"] body{line-height:1.95;letter-spacing:.02em;word-spacing:.14em}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+.wrap{max-width:1020px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.6rem;font-weight:700}
+h3{font-size:1.2rem;font-weight:700}
+p{margin:.7em 0}
+a{color:var(--accent)}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--code-bg);color:var(--code-ink);padding:.1em .4em;border-radius:5px;white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.kicker{font-family:var(--font-mono);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-2);margin:0 0 .6rem}
+
+/* header */
+.top{padding-block:2.2rem 1.6rem}
+.top .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:2rem;align-items:center}
+.lead{font-size:1.1rem;color:var(--ink-2);max-width:34em}
+.prefs{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:.35rem .9rem;font-size:.9rem}
+.chip[aria-pressed="true"],.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.hero-note{font-size:.86rem;color:var(--ink-2);margin:.6rem 0 0}
+
+/* tabs */
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:thin}
+.tab{border:0;background:none;padding:.85rem 1rem;font-weight:700;border-bottom:4px solid transparent;white-space:nowrap;color:var(--ink-2)}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--amber)}
+.badge{font-family:var(--font-mono);font-size:.74rem;font-weight:600;background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:.05rem .5rem;margin-left:.3rem}
+.view{padding-top:1.8rem}
+.view>h2{margin-bottom:.3rem}
+.sub{color:var(--ink-2);margin-top:0}
+
+/* generic blocks */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.2rem}
+.def,.warn,.tip{border-radius:10px;padding:.8rem 1rem;margin:1rem 0}
+.def{background:var(--amber-soft);color:var(--ink)}
+.warn{background:var(--bad-soft)}
+.tip{background:var(--good-soft)}
+.def strong,.warn strong,.tip strong{font-weight:700}
+.scroll{overflow-x:auto;margin:1rem 0}
+.tbl{border-collapse:collapse;width:100%;min-width:30rem;background:var(--surface)}
+.tbl th{background:var(--amber);color:var(--amber-ink);text-align:left;padding:.6rem .8rem;font-weight:700}
+.tbl td{padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl.csvt th.h0{background:var(--fa-s);color:var(--fa)} .tbl.csvt th.h1{background:var(--fb-s);color:var(--fb)}
+.tbl.csvt th.h2{background:var(--fc-s);color:var(--fc)} .tbl.csvt th.h3{background:var(--fd-s);color:var(--fd)}
+.f0{color:var(--fa)} .f1{color:var(--fb)} .f2{color:var(--fc)} .f3{color:var(--fd)}
+.cm0{color:var(--ink-2)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:1rem;margin:1rem 0}
+.two>*{min-width:0}
+.btn{border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:.55rem 1.1rem;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+/* code */
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:.8rem 1rem;overflow-x:auto;font:400 .86rem/1.7 var(--font-mono);margin:.8rem 0;white-space:pre}
+.code .cl{display:block;margin-inline:-1rem;padding-inline:1rem}
+.code .cl.on{background:var(--amber-soft)}
+.code .ln{display:inline-block;width:2.4em;color:var(--ink-2);user-select:none}
+.t-c{color:var(--t-c)} .t-s{color:var(--t-s)} .t-k{color:var(--t-k);font-weight:600} .t-b{color:var(--t-b)} .t-n{color:var(--t-n)}
+.out{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:.7rem 1rem;font:400 .84rem/1.6 var(--font-mono);overflow-x:auto;white-space:pre;margin:.5rem 0}
+.out .lab{display:block;font-family:var(--font-body);font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2);margin-bottom:.2rem}
+
+/* path */
+.pf{background:var(--fd-s);color:var(--fd)} .pn{background:var(--fa-s);color:var(--fa)} .pe{background:var(--fb-s);color:var(--fb)}
+.pf,.pn,.pe{padding:.05em .35em;border-radius:5px;font-weight:700}
+.pathdemo{font:600 1.05rem var(--font-mono);overflow-x:auto;white-space:nowrap;margin:1rem 0}
+.parts{padding-left:1.3rem}
+
+/* lessons */
+.lessonmap{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0 .4rem}
+.lessonmap .chip{display:inline-flex;gap:.4rem;align-items:center}
+.lessonmap .chip.done::after{content:"✓";font-weight:700;color:var(--good)}
+.lesson{border-top:2px solid var(--line);padding-top:1.6rem;margin-top:2.2rem}
+.lh{display:flex;gap:.8rem;align-items:center;margin-bottom:.6rem}
+.num{flex:none;width:2.4rem;height:2.4rem;border-radius:8px;background:var(--amber);color:var(--amber-ink);display:grid;place-items:center;font:800 1.15rem var(--font-display)}
+.lesson.done .num{background:var(--good);color:#fff}
+.tool{background:var(--surface-2);border-radius:12px;padding:1rem;margin:1rem 0}
+.tool label{display:block;font-size:.85rem;font-weight:700;margin:.5rem 0 .2rem}
+.tool input[type=text],.tool input[type=number]{width:100%;font:400 .95rem var(--font-mono);padding:.5rem .7rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.6rem}
+.fields>*{min-width:0}
+.check{background:var(--surface-2);border-radius:12px;padding:1rem;margin:1.2rem 0 0}
+.check h4{margin:0 0 .5rem;font:700 .8rem var(--font-body);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2)}
+.opts{display:grid;gap:.5rem;margin:.8rem 0}
+.opt{display:flex;gap:.7rem;align-items:flex-start;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:.65rem .85rem;width:100%}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt .ol{flex:none;font:700 .8rem var(--font-mono);background:var(--surface-2);border-radius:5px;width:1.6rem;height:1.6rem;display:grid;place-items:center}
+.opt>span:last-child{min-width:0;overflow-wrap:anywhere}
+.opt.good{border-color:var(--good);background:var(--good-soft)}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.fb{margin:.6rem 0 0;padding:.7rem .9rem;border-radius:10px;background:var(--surface)}
+.fb.good{background:var(--good-soft)} .fb.bad{background:var(--bad-soft)}
+
+/* file strip */
+.fstrip{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-family:var(--font-mono);font-size:.82rem}
+.fhead{background:var(--amber);color:var(--amber-ink);padding:.35rem .8rem;font-weight:600}
+.frow{display:grid;grid-template-columns:1.6rem minmax(0,1fr) auto;gap:.3rem;align-items:center;padding:.3rem .8rem .3rem .4rem;border-top:1px solid var(--line)}
+.frow:first-of-type{border-top:0}
+.fp{color:var(--accent);font-size:.9rem;text-align:center}
+.ftxt{overflow-wrap:anywhere}
+.eol{background:var(--surface-2);color:var(--ink-2);border-radius:5px;padding:0 .4rem;font-size:.72rem}
+.frow.read{background:var(--fb-s)}
+.frow.new{background:var(--good-soft)}
+.frow.eof .ftxt{color:var(--ink-2);font-style:italic}
+.frow.emp .ftxt{color:var(--ink-2);font-style:italic}
+.legend{font-size:.8rem;color:var(--ink-2);margin:.4rem 0 0}
+
+/* simulators */
+.sim{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:1.2rem;align-items:start}
+.sim>*{min-width:0}
+.sim .note{background:var(--amber-soft);border-radius:10px;padding:.8rem 1rem;min-height:5.5rem;margin:.6rem 0}
+.vars{background:var(--surface-2);border-radius:10px;padding:.6rem .9rem;margin:.7rem 0;font:400 .82rem/1.7 var(--font-mono);overflow-wrap:anywhere}
+.vars b{color:var(--t-k)}
+.ctrls{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.8rem 0}
+.count{font-size:.85rem;color:var(--ink-2);margin-left:auto}
+.simcard{margin-top:1.2rem}
+.modes{display:flex;flex-wrap:wrap;gap:1rem;margin:.6rem 0}
+.labres{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin-top:1rem}
+.labres>*{min-width:0}
+.labres h4{margin:0 0 .4rem;font-size:.85rem;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2)}
+.errbox{border-radius:10px;padding:.7rem 1rem;margin:.8rem 0;font-family:var(--font-mono);font-size:.84rem;overflow-wrap:anywhere}
+.errbox.err{background:var(--bad-soft);color:var(--bad)} .errbox.ok{background:var(--good-soft);color:var(--good)}
+
+/* flashcards */
+.fcwrap{max-width:38rem;margin-inline:auto}
+.fcard{display:grid;perspective:1200px;width:100%;border:0;background:none;padding:0;text-align:left}
+.fcin{display:grid;transition:transform .5s;transform-style:preserve-3d}
+.fcard.flip .fcin{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:1.6rem;min-height:15rem;display:flex;flex-direction:column;justify-content:center;gap:.6rem}
+.face.front{background:var(--surface);border:2px solid var(--line)}
+.face.back{background:var(--amber-soft);border:2px solid var(--amber);transform:rotateY(180deg)}
+.face .tag{font:600 .74rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2)}
+.face .big{font:700 1.35rem/1.3 var(--font-display)}
+.face .ans{font-size:1.1rem}
+.meter{height:8px;background:var(--surface-2);border-radius:999px;overflow:hidden;margin:.6rem 0 1rem}
+.meter>i{display:block;height:100%;background:var(--good);width:0}
+.filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+
+/* quiz */
+.pips{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1rem}
+.pips i{width:1.1rem;height:.5rem;border-radius:3px;background:var(--surface-2)}
+.pips i.ok{background:var(--good)} .pips i.no{background:var(--bad)} .pips i.cur{background:var(--amber)}
+.qtopic{font:600 .76rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2);margin:0}
+.qq{margin:.3rem 0 .6rem;font-size:1.3rem}
+.hintbox{background:var(--fb-s);border-radius:10px;padding:.7rem 1rem;margin:.6rem 0}
+.score{font:800 3rem var(--font-display)}
+.bars{display:grid;gap:.5rem;margin:1rem 0}
+.bar{display:grid;grid-template-columns:minmax(0,12rem) 1fr auto;gap:.6rem;align-items:center;font-size:.9rem}
+.bar .meter{margin:0}
+.rev{border-top:1px solid var(--line);padding:.8rem 0}
+
+/* challenges */
+.pz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;margin:1rem 0}
+.pz>*{min-width:0}
+.pzbox{background:var(--code-bg);border-radius:10px;padding:.6rem;min-height:4rem;display:grid;gap:.35rem;align-content:start}
+.pzbox h4{margin:0 0 .2rem;font:700 .75rem var(--font-body);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-2)}
+.pl{display:block;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:.4rem .6rem;font:400 .8rem var(--font-mono);white-space:pre;overflow-x:auto;width:100%}
+.pl:hover{border-color:var(--accent)}
+.pl.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.pl.right{border-color:var(--good);background:var(--good-soft)}
+.dbg{margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.dbg h3{display:flex;gap:.6rem;align-items:baseline}
+.dbg.done h3::after{content:"✓";color:var(--good)}
+
+.ctx{flex:none;font:600 .68rem var(--font-mono);text-transform:uppercase;letter-spacing:.08em;background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:.15rem .65rem;white-space:nowrap}
+.ph{margin:1.4rem 0 .3rem;font:700 1.05rem var(--font-display);display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:baseline}
+.blank{background:var(--amber);color:var(--amber-ink);border-radius:4px;padding:0 .3em;font-weight:700}
+.sf{margin-top:2.2rem}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:1rem;margin:1rem 0}
+.gal>*{min-width:0}
+.dbg h3{flex-wrap:wrap}
+.prj{margin-top:1.2rem}
+.prj h3{display:flex;flex-wrap:wrap;gap:.3rem .6rem;align-items:baseline}
+.prj.done h3::after{content:"✓";color:var(--good)}
+.prj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;margin:.8rem 0}
+.prj-grid>*{min-width:0}
+.lbl{display:block;font-size:.85rem;font-weight:700;margin:.8rem 0 .3rem}
+.ta{width:100%;font:400 .86rem/1.6 var(--font-mono);padding:.7rem .9rem;border:1.5px solid var(--line);border-radius:10px;background:var(--code-bg);color:var(--code-ink);resize:vertical;min-height:8rem}
+.crit{display:grid;gap:.4rem;margin:.5rem 0}
+.cr{display:flex;gap:.6rem;align-items:flex-start;background:var(--surface-2);border-radius:8px;padding:.5rem .7rem}
+.cr input{margin-top:.35rem;width:1.1rem;height:1.1rem;accent-color:var(--accent);flex:none}
+
+/* glossary */
+.gloss dl{margin:1rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.7rem}
+.gloss dl>div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;min-width:0}
+.gloss dt{font-weight:700} .gloss dd{margin:.15rem 0 0;color:var(--ink-2)}
+.gloss input{width:100%;max-width:24rem;font:inherit;padding:.5rem .8rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;margin:1rem 0}
+.steps3>*{min-width:0}
+.steps3 .card h3{font-size:1.05rem;margin-bottom:.3rem}
+.foot{margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--line);font-size:.9rem;color:var(--ink-2)}
+
+@media (max-width:820px){
+  .top .grid{grid-template-columns:minmax(0,1fr)}
+  .sim{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:1fr auto}
+  .bar .meter{grid-column:1/-1;order:3}
+}
+@media (prefers-reduced-motion:reduce){
+  .fcin{transition:none}
+  *{scroll-behavior:auto!important}
+}
+</style>
+
+<header class="top">
+  <div class="wrap grid">
+    <div>
+      <p class="kicker">File strutturati</p>
+      <h1>File di testo e CSV in Python</h1>
+      <p class="lead">Impari a leggere e scrivere i dati di un negozio di abbigliamento. Ogni prodotto sta in una riga del file <code>magazzino.csv</code>, e adesso ha anche un codice.</p>
+      <div class="prefs" role="group" aria-label="Impostazioni di lettura">
+        <button class="chip" id="pref-big" aria-pressed="false">Testo grande</button>
+        <button class="chip" id="pref-space" aria-pressed="false">Spaziatura ampia</button>
+      </div>
+    </div>
+    <div>
+      <div id="hero-strip"></div>
+      <p class="hero-note">Quattro campi per riga: <span class="f0">codice</span>, <span class="f1">nome</span>, <span class="f2">descrizione</span>, <span class="f3">prezzo</span>. Gli stessi colori tornano in tutta la pagina.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sezioni">
+  <div class="wrap tabrow">
+    <button class="tab" data-view="teoria">Teoria <span class="badge" id="b-teoria"></span></button>
+    <button class="tab" data-view="simulatore">Simulatore</button>
+    <button class="tab" data-view="flashcard">Flashcard <span class="badge" id="b-flashcard"></span></button>
+    <button class="tab" data-view="test">Test <span class="badge" id="b-test"></span></button>
+    <button class="tab" data-view="sfide">Sfide <span class="badge" id="b-sfide"></span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TEORIA ============ -->
+<section class="view" id="view-teoria">
+  <h2>Teoria in 9 lezioni</h2>
+  <p class="sub">Leggi una lezione, poi rispondi alla domanda alla fine. Quando rispondi bene, la lezione risulta fatta.</p>
+  <div class="card">
+    <h3>Alla fine sai fare queste quattro cose</h3>
+    <ul>
+      <li>spiegare che cos'è un file e da cosa è formato il suo percorso;</li>
+      <li>distinguere un file <code>.txt</code> da un file <code>.csv</code>;</li>
+      <li>scegliere tra le modalità <code>"r"</code>, <code>"a"</code> e <code>"w"</code>;</li>
+      <li>leggere e scrivere i prodotti di <code>magazzino.csv</code> con <code>open</code>, <code>strip</code>, <code>split</code>, <code>join</code> e <code>close</code>.</li>
+    </ul>
+    <div class="lessonmap" id="lessonmap" aria-label="Elenco lezioni"></div>
+  </div>
+
+  <article class="lesson" data-id="l1">
+    <div class="lh"><span class="num">1</span><h3>Che cos'è un file</h3></div>
+    <p>Quando un programma finisce, le sue variabili spariscono: la memoria in cui vivono (la RAM) si svuota. Se vogliamo ritrovare i dati la volta dopo, dobbiamo salvarli in un <strong>file</strong>.</p>
+    <div class="def"><strong>File</strong> = una collezione di informazioni salvata in modo <em>persistente</em> in un computer.</div>
+    <p><em>Persistente</em> vuol dire che i dati restano anche quando il programma termina e il computer si spegne. È come un quaderno: lo chiudi, e domani ritrovi quello che hai scritto.</p>
+    <p>In questa pagina useremo sempre lo stesso esempio: il magazzino di un negozio di abbigliamento, salvato nel file <code>magazzino.csv</code>. Ogni prodotto ha un <span class="f0"><strong>codice</strong></span>, un <span class="f1"><strong>nome</strong></span>, una <span class="f2"><strong>descrizione</strong></span> e un <span class="f3"><strong>prezzo</strong></span>.</p>
+  </article>
+
+  <article class="lesson" data-id="l2">
+    <div class="lh"><span class="num">2</span><h3>Il percorso: dove si trova il file</h3></div>
+    <p>Per ritrovare un file serve il suo <strong>percorso</strong>: una stringa che lo identifica in modo unico. Ha tre parti:</p>
+    <ol class="parts">
+      <li><span class="pf">la cartella</span> che contiene il file;</li>
+      <li><span class="pn">il nome</span> del file;</li>
+      <li><span class="pe">l'estensione</span>.</li>
+    </ol>
+    <p class="pathdemo" aria-label="Esempio di percorso"><span class="pf">C:\Users\nome_utente\</span><span class="pn">nome_file</span><span class="pe">.txt</span></p>
+    <p>Se il file sta nella stessa cartella del programma, basta scrivere nome ed estensione. È quello che faremo con <code>"magazzino.csv"</code>.</p>
+    <div class="tool">
+      <strong>Prova tu: scomponi un percorso</strong>
+      <label for="path-in">Scrivi o modifica un percorso</label>
+      <input type="text" id="path-in" value="C:\Users\sara\magazzino.csv" autocomplete="off" spellcheck="false">
+      <p class="pathdemo" id="path-out" aria-live="polite"></p>
+      <p class="legend" id="path-legend"></p>
+    </div>
+  </article>
+
+  <article class="lesson" data-id="l3">
+    <div class="lh"><span class="num">3</span><h3>Le estensioni: .txt e .csv</h3></div>
+    <p>L'estensione ci dice che tipo di contenuto aspettarci. Noi useremo soprattutto file di testo.</p>
+    <div class="scroll"><table class="tbl">
+      <tr><th>Estensione</th><th>Descrizione</th></tr>
+      <tr><td><code>.txt</code></td><td>File con testo libero e stringhe, senza una struttura ben definita.</td></tr>
+      <tr><td><code>.csv</code></td><td><em>Comma-Separated Values</em>: file di testo con informazioni strutturate, simili a tabelle, in cui le celle sono separate da <strong>virgole</strong>.</td></tr>
+    </table></div>
+    <p>Guarda la differenza con gli stessi dati:</p>
+    <div class="two">
+      <div><strong>.txt (testo libero)</strong>
+<pre class="code">Ho una maglietta blu da 8.50 euro
+e un cappello di lana a 7 euro.</pre></div>
+      <div><strong>.csv (strutturato)</strong>
+<pre class="code">P001,maglietta,t-shirt di colore blu,8.50€
+P002,cappello,cappellino di lana,7.00€</pre></div>
+    </div>
+    <p>Nel testo libero il programma non sa dove finisce il nome e dove comincia il prezzo. Nel CSV lo sa: basta guardare le virgole. Per questo i file di testo sono comodi da scrivere ma più difficili da leggere con un programma, mentre un formato per le righe rende i dati facili da gestire.</p>
+  </article>
+
+  <article class="lesson" data-id="l4">
+    <div class="lh"><span class="num">4</span><h3>Trasferire i dati: puntatore, EOL ed EOF</h3></div>
+    <p>Il file è salvato in una memoria diversa da quella in cui gira il programma. Quindi dobbiamo <strong>trasferire i dati dal file al programma e viceversa</strong>. Per farlo Python usa tre punti di riferimento.</p>
+    <div class="scroll"><table class="tbl">
+      <tr><th>Riferimento</th><th>Descrizione</th></tr>
+      <tr><td>Puntatore</td><td>Rappresenta la posizione corrente nel file.</td></tr>
+      <tr><td>Fine della riga, <strong>EOL</strong> (End Of Line)</td><td>Segnala la fine della riga corrente, rappresentata dalla stringa <code>\n</code>. La «n» sta per <em>newline</em>, «nuova riga».</td></tr>
+      <tr><td>Fine del file, <strong>EOF</strong> (End Of File)</td><td>Segnala la fine del file, rappresentata dalla stringa vuota <code>""</code>.</td></tr>
+    </table></div>
+    <p>Pensa al puntatore come al dito che segui sulla pagina mentre leggi. Quando apri un file per leggerlo, il dito parte dall'inizio e scende riga dopo riga fino alla fine. Ogni riga termina con un EOL, e dopo l'ultima riga c'è l'EOF.</p>
+    <div id="demo-ptr"></div>
+    <p class="legend">▶ = puntatore. Qui il puntatore è sulla seconda riga, la prima è già stata letta.</p>
+  </article>
+
+  <article class="lesson" data-id="l5">
+    <div class="lh"><span class="num">5</span><h3>Le modalità di apertura: r, a, w</h3></div>
+    <p>Oltre a leggere, possiamo anche scrivere. Python offre due modi di scrivere: <em>aggiunta</em> (si inserisce in fondo al file) e <em>scrittura</em> (si sovrascrive il file esistente con dati nuovi).</p>
+    <div class="scroll"><table class="tbl">
+      <tr><th>Modalità</th><th>Descrizione</th></tr>
+      <tr><td><code>"r"</code> (read)</td><td>Solo lettura. Se il file non esiste, solleva un'eccezione.</td></tr>
+      <tr><td><code>"a"</code> (append)</td><td>Apre in «aggiunta». Se il file non esiste, lo crea.</td></tr>
+      <tr><td><code>"w"</code> (write)</td><td>Apre in scrittura. Se il file non esiste, lo crea. Se il file esiste, lo sovrascrive.</td></tr>
+    </table></div>
+    <p>Un trucco per ricordarle: <strong>r</strong> = <em>read</em>, solo guardare. <strong>a</strong> = <em>append</em>, scrivere dopo quello che c'è. <strong>w</strong> = <em>write</em>, scrivere al posto di quello che c'è.</p>
+    <div class="two" id="demo-modes"></div>
+    <div class="warn"><strong>Attenzione a "w".</strong> Se apri <code>magazzino.csv</code> con <code>"w"</code> per aggiungere un prodotto, perdi tutti i prodotti vecchi. Per aggiungere si usa <code>"a"</code>.</div>
+  </article>
+
+  <article class="lesson" data-id="l6">
+    <div class="lh"><span class="num">6</span><h3>open e close: aprire e chiudere</h3></div>
+    <p>Ora serve il puntatore al file. La funzione <code>open</code> riceve il percorso del file e la modalità di accesso, e restituisce il puntatore con cui fare le operazioni di lettura e/o scrittura. Quando abbiamo finito, chiudiamo il file con il metodo <code>close</code> sul puntatore.</p>
+<pre class="code" data-hl data-ln>
+p = open("file.txt", "r")   #Apertura di un file in modalità lettura
+…                           #Operazioni sui file
+p.close()                   #Chiusura del file
+</pre>
+    <p>Ricordati sempre i tre momenti: <strong>apri → lavora → chiudi</strong>. Il file è come un quaderno: se lo lasci aperto, altri programmi non possono usarlo bene e rischi di perdere quello che hai scritto.</p>
+    <div class="tip"><strong>In breve.</strong> <code>open</code> dà il puntatore, e il puntatore si chiama <code>p</code> solo per comodità: puoi dargli il nome che vuoi.</div>
+  </article>
+
+  <article class="lesson" data-id="l7">
+    <div class="lh"><span class="num">7</span><h3>I file CSV</h3></div>
+    <p>I file <strong>CSV</strong> (<em>Comma-Separated Values</em>) sono file di testo strutturati in modo che ogni riga sia composta da un <strong>record</strong>. Un record è una sequenza di dati (per esempio codice, nome, descrizione e prezzo) separati da una virgola, esattamente come una tupla in Python.</p>
+    <p>In pratica un CSV rappresenta una <strong>tabella</strong>: ogni riga della tabella è una riga del file, e ogni colonna è separata da una virgola. Di solito la prima riga è l'<strong>intestazione</strong>, cioè i nomi delle colonne.</p>
+    <div class="two">
+      <div><strong>Il file magazzino.csv</strong><div id="demo-csv"></div></div>
+      <div><strong>La tabella che rappresenta</strong>
+        <div class="scroll"><table class="tbl csvt">
+          <tr><th class="h0">codice</th><th class="h1">nome</th><th class="h2">descrizione</th><th class="h3">prezzo</th></tr>
+          <tr><td>P001</td><td>maglietta</td><td>t-shirt di colore blu</td><td>8.50€</td></tr>
+          <tr><td>P002</td><td>cappello</td><td>cappellino di lana</td><td>7.00€</td></tr>
+          <tr><td>P003</td><td>jeans</td><td>jeans slim fit</td><td>11.95€</td></tr>
+        </table></div>
+      </div>
+    </div>
+    <p>Il <strong>codice prodotto</strong> serve a riconoscere ogni articolo senza dubbi: due prodotti non hanno mai lo stesso codice, anche se hanno lo stesso nome.</p>
+  </article>
+
+  <article class="lesson" data-id="l8">
+    <div class="lh"><span class="num">8</span><h3>Leggere un CSV</h3></div>
+    <p>Leggiamo la tabella dei prodotti da <code>magazzino.csv</code>. Il ciclo <code>for</code> prende una riga alla volta e il puntatore avanza da solo.</p>
+<pre class="code" data-hl data-ln>
+p = open("magazzino.csv", "r")   #Apertura del file in lettura
+for riga in p:                   #Iterazione sui record
+    riga = riga.strip("\n")      #Rimozione EOL
+    riga = riga.split(",")       #Separazione dei campi
+    print(riga)                  #Visualizzazione campi separati
+p.close()                        #Chiusura del file
+</pre>
+    <div class="out"><span class="lab">Output</span>['codice', 'nome', 'descrizione', 'prezzo']
+['P001', 'maglietta', 't-shirt di colore blu', '8.50€']
+['P002', 'cappello', 'cappellino di lana', '7.00€']
+['P003', 'jeans', 'jeans slim fit', '11.95€']</div>
+    <ol>
+      <li>La riga 3 toglie il <code>\n</code> finale: senza <code>strip</code> l'ultimo campo sarebbe <code>'8.50€\n'</code>.</li>
+      <li>La riga 4 trasforma la stringa in una <strong>lista di campi</strong>. Da ora <code>riga[0]</code> è il codice, <code>riga[1]</code> il nome, <code>riga[2]</code> la descrizione e <code>riga[3]</code> il prezzo.</li>
+      <li>Il ciclo si ferma da solo quando il puntatore arriva all'EOF.</li>
+    </ol>
+    <p><strong>Prova anche questa variante</strong>: stampa solo codice, nome e prezzo.</p>
+<pre class="code" data-hl>
+p = open("magazzino.csv", "r")
+for riga in p:
+    riga = riga.strip("\n")
+    riga = riga.split(",")
+    print(riga[0], "-", riga[1], ":", riga[3])
+p.close()
+</pre>
+    <div class="out"><span class="lab">Output</span>codice - nome : prezzo
+P001 - maglietta : 8.50€
+P002 - cappello : 7.00€
+P003 - jeans : 11.95€</div>
+    <p><button class="btn ghost" data-goto="simulatore">Guarda l'esecuzione nel Simulatore</button></p>
+  </article>
+
+  <article class="lesson" data-id="l9">
+    <div class="lh"><span class="num">9</span><h3>Scrivere un CSV: impacchettare un record</h3></div>
+    <p>Per «impacchettare» un record e scriverlo su file facciamo il processo inverso. Impacchettare significa preparare la stringa che verrà scritta sul file, rispettando l'ordine dei campi e usando il giusto separatore, che nei file CSV è la virgola.</p>
+    <p>Ricordati che il record sul file è fatto di una stringa. Se qualche campo è un numero, devi fare una <strong>conversione di tipo</strong> con <code>str()</code>.</p>
+    <p>Aggiungiamo due prodotti nuovi, con il loro codice:</p>
+<pre class="code" data-hl data-ln>
+#Rappresentazione dei prodotti da aggiungere
+prodotti = [
+    ["P004", "scarpe", "mocassini marroni", "68.50€"],
+    ["P005", "cintura", "cintura di pelle", "37.60€"]
+]
+p = open("magazzino.csv", "a")      #Apertura in aggiunta
+for prodotto in prodotti:           #Iterazione sui prodotti
+    prodotto = ",".join(prodotto)   #Unione delle stringhe con la virgola
+    prodotto = prodotto + "\n"      #Aggiunta EOL
+    p.write(prodotto)               #Scrittura su file
+p.close()                           #Chiusura del file
+</pre>
+    <div class="tool">
+      <strong>Prova tu: impacchetta un prodotto</strong>
+      <div class="fields">
+        <div><label for="pk-c">codice</label><input type="text" id="pk-c" value="P006" autocomplete="off"></div>
+        <div><label for="pk-n">nome</label><input type="text" id="pk-n" value="calze" autocomplete="off"></div>
+        <div><label for="pk-d">descrizione</label><input type="text" id="pk-d" value="calze di cotone" autocomplete="off"></div>
+        <div><label for="pk-p">prezzo (numero)</label><input type="text" id="pk-p" value="3.50" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="out" id="pk-out" aria-live="polite"></div>
+      <div id="pk-warn" aria-live="polite"></div>
+    </div>
+    <div class="warn"><strong>Due trappole.</strong> Se dimentichi il <code>"\n"</code>, i record finiscono tutti sulla stessa riga. E se un campo contiene una virgola, il CSV lo leggerà come due campi.</div>
+  </article>
+
+  <h2 style="margin-top:3rem">Schema finale</h2>
+  <div class="steps3">
+    <div class="card"><h3>1 · Apri</h3><p><code>p = open("magazzino.csv", "r")</code><br>Scegli la modalità: <code>"r"</code> leggi, <code>"a"</code> aggiungi, <code>"w"</code> riscrivi tutto.</p></div>
+    <div class="card"><h3>2 · Lavora</h3><p>Leggere: <code>strip("\n")</code> poi <code>split(",")</code>.<br>Scrivere: <code>",".join(campi)</code>, poi <code>+ "\n"</code>, poi <code>write</code>.</p></div>
+    <div class="card"><h3>3 · Chiudi</h3><p><code>p.close()</code><br>Fallo sempre, alla fine.</p></div>
+  </div>
+
+  <h2 style="margin-top:2.4rem">Errori frequenti</h2>
+  <ul>
+    <li>Usare <code>"w"</code> per aggiungere: cancella i prodotti vecchi. Serve <code>"a"</code>.</li>
+    <li>Dimenticare <code>p.close()</code>.</li>
+    <li>Dimenticare <code>"\n"</code> prima di <code>write</code>: i record si attaccano.</li>
+    <li>Dimenticare <code>strip("\n")</code>: l'ultimo campo si porta dietro l'EOL.</li>
+    <li>Scrivere un numero senza <code>str()</code>: <code>join</code> dà un <code>TypeError</code>.</li>
+    <li>Mettere una virgola dentro un campo: il record cambia numero di campi.</li>
+    <li>Aprire con <code>"r"</code> un file che non esiste: eccezione.</li>
+  </ul>
+
+  <div class="gloss">
+    <h2 style="margin-top:2.4rem">Glossario</h2>
+    <label for="gl-q" class="sub">Cerca una parola</label><br>
+    <input type="text" id="gl-q" placeholder="per esempio: puntatore" autocomplete="off">
+    <dl id="gl-list"></dl>
+  </div>
+</section>
+
+<!-- ============ SIMULATORE ============ -->
+<section class="view" id="view-simulatore" hidden>
+  <h2>Simulatore</h2>
+  <p class="sub">Premi «Avanti» e guarda cosa succede al puntatore, alle variabili e al file. Puoi anche tornare indietro.</p>
+
+  <div class="card simcard sim-wrap">
+    <h3>Leggere magazzino.csv</h3>
+    <div class="sim" id="sim-read">
+      <div>
+        <pre class="code" data-hl data-ln data-lines="read">
+p = open("magazzino.csv", "r")   #Apertura del file in lettura
+for riga in p:                   #Iterazione sui record
+    riga = riga.strip("\n")      #Rimozione EOL
+    riga = riga.split(",")       #Separazione dei campi
+    print(riga)                  #Visualizzazione campi separati
+p.close()                        #Chiusura del file
+</pre>
+        <div class="note s-note" aria-live="polite"></div>
+        <div class="ctrls">
+          <button class="btn ghost" data-a="prev">◀ Indietro</button>
+          <button class="btn" data-a="next">Avanti ▶</button>
+          <button class="btn ghost" data-a="auto" aria-pressed="false">▶ Esegui da solo</button>
+          <button class="btn ghost" data-a="reset">↺ Da capo</button>
+          <span class="count s-count"></span>
+        </div>
+      </div>
+      <div>
+        <div class="s-strip"></div>
+        <p class="legend">▶ puntatore · riga azzurra = riga appena letta · <code>\n</code> = EOL · <code>""</code> = EOF</p>
+        <div class="vars s-vars"></div>
+        <div class="out s-out"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card simcard">
+    <h3>Scrivere due prodotti nuovi</h3>
+    <div class="sim" id="sim-write">
+      <div>
+        <pre class="code" data-hl data-ln data-lines="write">
+#Rappresentazione dei prodotti da aggiungere
+prodotti = [
+    ["P004", "scarpe", "mocassini marroni", "68.50€"],
+    ["P005", "cintura", "cintura di pelle", "37.60€"]
+]
+p = open("magazzino.csv", "a")      #Apertura in aggiunta
+for prodotto in prodotti:           #Iterazione sui prodotti
+    prodotto = ",".join(prodotto)   #Unione delle stringhe con la virgola
+    prodotto = prodotto + "\n"      #Aggiunta EOL
+    p.write(prodotto)               #Scrittura su file
+p.close()                           #Chiusura del file
+</pre>
+        <div class="note s-note" aria-live="polite"></div>
+        <div class="ctrls">
+          <button class="btn ghost" data-a="prev">◀ Indietro</button>
+          <button class="btn" data-a="next">Avanti ▶</button>
+          <button class="btn ghost" data-a="auto" aria-pressed="false">▶ Esegui da solo</button>
+          <button class="btn ghost" data-a="reset">↺ Da capo</button>
+          <span class="count s-count"></span>
+        </div>
+      </div>
+      <div>
+        <div class="s-strip"></div>
+        <p class="legend">Le righe verdi sono quelle appena scritte dal programma.</p>
+        <div class="vars s-vars"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card simcard">
+    <h3>Laboratorio delle modalità</h3>
+    <p class="sub">Scegli una modalità, dì se il file esiste già, poi prova a leggere o a scrivere la riga <code>P006,calze,calze di cotone,3.50€</code>.</p>
+    <div class="modes" role="group" aria-label="Modalità di apertura">
+      <button class="chip on" data-mode="r">"r" lettura</button>
+      <button class="chip" data-mode="a">"a" aggiunta</button>
+      <button class="chip" data-mode="w">"w" scrittura</button>
+    </div>
+    <div class="modes" role="group" aria-label="Il file esiste?">
+      <button class="chip on" data-ex="1">Il file esiste già</button>
+      <button class="chip" data-ex="0">Il file non esiste</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="lab-read">Leggi dal file</button>
+      <button class="btn" id="lab-write">Scrivi una riga</button>
+    </div>
+    <div id="lab-out"></div>
+  </div>
+</section>
+
+<!-- ============ FLASHCARD ============ -->
+<section class="view" id="view-flashcard" hidden>
+  <h2>Flashcard di ripasso</h2>
+  <p class="sub">Leggi la domanda, prova a rispondere a mente, poi gira la carta. Con le frecce della tastiera cambi carta, con la barra spaziatrice giri.</p>
+  <div class="fcwrap">
+    <div class="filters" id="fc-filters" role="group" aria-label="Filtri"></div>
+    <div class="meter" aria-hidden="true"><i id="fc-meter"></i></div>
+    <p class="sub" id="fc-info" aria-live="polite"></p>
+    <div id="fc-stage"></div>
+    <div class="ctrls">
+      <button class="btn ghost" id="fc-prev">◀</button>
+      <button class="btn ghost" id="fc-flip">Gira la carta</button>
+      <button class="btn ghost" id="fc-next">▶</button>
+      <button class="btn ghost" id="fc-shuf">Mescola</button>
+    </div>
+    <div class="ctrls">
+      <button class="btn ghost" id="fc-rev">Da ripassare</button>
+      <button class="btn" id="fc-know">Lo so</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEST ============ -->
+<section class="view" id="view-test" hidden>
+  <h2>Test finale · 20 domande</h2>
+  <p class="sub">Dopo ogni risposta vedi subito la spiegazione. Se sei in difficoltà, apri il suggerimento.</p>
+  <div class="card" id="qz"></div>
+</section>
+
+<!-- ============ SFIDE ============ -->
+<section class="view" id="view-sfide" hidden>
+  <h2>Sfide di codice</h2>
+  <p class="sub"><span id="sf-total">33</span> esercizi in situazioni nuove: una rubrica, i voti di una classe, una biblioteca, un diario e la classifica di un gioco. Le regole sono sempre le stesse: apri, lavora, chiudi.</p>
+  <div class="card">
+    <h3>I file di questa sezione</h3>
+    <p class="sub">Guardali prima di cominciare: quanti campi hanno? Hanno l'intestazione? Sono CSV o testo libero?</p>
+    <div class="gal" id="sf-files"></div>
+  </div>
+  <div class="filters" id="sf-filters" role="group" aria-label="Tipo di sfida"></div>
+  <div class="sf" id="sf-ordina"><h3>Ordina il codice</h3><p class="sub">Tocca una riga per metterla nel tuo programma, tocca una riga già messa per toglierla. Con «Controlla» ti dico cosa non va.</p><div id="puzzles"></div></div>
+  <div class="sf" id="sf-completa"><h3>Completa il codice</h3><p class="sub">Nel codice manca un pezzo, segnato con <span class="blank">___</span>. Scegli quello giusto.</p><div id="clozes"></div></div>
+  <div class="sf" id="sf-errori"><h3>Trova l'errore</h3><p class="sub">Leggi il codice e il messaggio di Python, poi scegli la causa. Prima i file nuovi, in fondo il magazzino.</p><div id="debugs"></div></div>
+  <div class="sf" id="sf-output"><h3>Prevedi l'output</h3><p class="sub">Non eseguire il codice: leggilo riga per riga e immagina il valore di ogni variabile.</p><div id="preds"></div></div>
+  <div class="sf" id="sf-progetti"><h3>Mini-progetti: scrivi tu il codice</h3><p class="sub">Qui non correggo io: scrivi il programma, poi guarda una soluzione e spunta ciò che hai fatto anche tu.</p><div id="projects"></div></div>
+</section>
+
+<p class="foot">I tuoi progressi restano salvati in questo browser. <button class="chip" id="reset-all">Azzera i progressi</button></p>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmt(s){return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>')}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var smooth=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+
+/* ---------- progresso ---------- */
+var KEY='file-csv-python-v1';
+var P={lessons:{},cards:{},quizBest:0,puzzles:{},debug:{},proj:{},big:false,space:false};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in o){P[k]=o[k]}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}badges()}
+
+/* ---------- evidenziatore Python ---------- */
+function hl(code){
+  return esc(code).replace(/("[^"]*"|'[^']*')|\b(for|in|if|else|with|as|True|False)\b|\b(open|print|str|len|range|float|int|max|min|sum)\b|(\b\d+(?:\.\d+)?\b)/g,function(m,s,kw,b,n){
+    if(s)return '<span class="t-s">'+s+'</span>';
+    if(kw)return '<span class="t-k">'+kw+'</span>';
+    if(b)return '<span class="t-b">'+b+'</span>';
+    return '<span class="t-n">'+n+'</span>';
+  });
+}
+function renderCode(pre){
+  var txt=pre.textContent.replace(/^\s*\n/,'').replace(/\s+$/,'');
+  var lines=txt.split('\n');
+  var ln=pre.hasAttribute('data-ln');
+  var parts=lines.map(function(l){var i=l.indexOf('#');return i<0?[l,'']:[l.slice(0,i),l.slice(i)]});
+  var w=0;parts.forEach(function(p){if(p[1]&&p[0].trim()){w=Math.max(w,p[0].replace(/\s+$/,'').length)}});
+  w+=3;
+  pre.innerHTML=parts.map(function(p,i){
+    var code=p[0].replace(/\s+$/,''),cm=p[1],h='';
+    if(ln)h+='<span class="ln">'+(i+1)+'</span>';
+    if(code.trim()){h+=hl(code).replace(/___/g,'<span class="blank">___</span>')}
+    if(cm){
+      if(code.trim())h+=esc(new Array(Math.max(2,w-code.length)+1).join(' '));
+      h+='<span class="t-c">'+esc(cm)+'</span>';
+    }
+    return '<span class="cl" data-i="'+i+'">'+h+'</span>';
+  }).join('');
+}
+$$('pre[data-hl]').forEach(renderCode);
+
+/* ---------- vista file ---------- */
+var FILE0=["codice,nome,descrizione,prezzo","P001,maglietta,t-shirt di colore blu,8.50€","P002,cappello,cappellino di lana,7.00€","P003,jeans,jeans slim fit,11.95€"];
+function colorLine(l){return l.split(',').map(function(f,i){return '<span class="f'+(i%4)+'">'+esc(f)+'</span>'}).join('<span class="cm0">,</span>')}
+function stripHTML(o){
+  var name=o.name||'magazzino.csv',lines=o.lines||[],ptr=(o.ptr===undefined?null:o.ptr),read=(o.read===undefined?null:o.read),nf=(o.newFrom===undefined?null:o.newFrom);
+  var h='<div class="fstrip"><div class="fhead">'+esc(name)+'</div>';
+  if(!lines.length)h+='<div class="frow emp"><span class="fp"></span><span class="ftxt">'+esc(o.empty||'(file vuoto)')+'</span><span class="eol"></span></div>';
+  lines.forEach(function(l,i){
+    var cls='frow';if(i===read)cls+=' read';if(nf!==null&&i>=nf)cls+=' new';
+    h+='<div class="'+cls+'"><span class="fp">'+(ptr===i?'▶':'')+'</span><span class="ftxt">'+(o.plain?esc(l):colorLine(l))+'</span><span class="eol" title="EOL">\\n</span></div>';
+  });
+  h+='<div class="frow eof"><span class="fp">'+(ptr===lines.length?'▶':'')+'</span><span class="ftxt">EOF</span><span class="eol" title="EOF">""</span></div></div>';
+  return h;
+}
+$('#hero-strip').innerHTML=stripHTML({lines:FILE0});
+$('#demo-csv').innerHTML=stripHTML({lines:FILE0});
+$('#demo-ptr').innerHTML=stripHTML({lines:FILE0.slice(0,3),ptr:1,read:0});
+$('#demo-modes').innerHTML=
+  '<div><strong>"r"</strong> · il puntatore parte dall\'inizio'+stripHTML({lines:FILE0.slice(0,3),ptr:0})+'</div>'+
+  '<div><strong>"w"</strong> · il file viene svuotato e si scrive da capo'+stripHTML({lines:[],ptr:0,empty:'(il vecchio contenuto è sparito)'})+'</div>'+
+  '<div><strong>"a"</strong> · il puntatore parte dalla fine'+stripHTML({lines:FILE0.slice(0,3),ptr:3})+'</div>';
+
+/* ---------- percorso ---------- */
+function parsePath(p){
+  var i=Math.max(p.lastIndexOf('\\'),p.lastIndexOf('/'));
+  var folder=p.slice(0,i+1),file=p.slice(i+1),d=file.lastIndexOf('.');
+  return {folder:folder,name:d>0?file.slice(0,d):file,ext:d>0?file.slice(d):''};
+}
+function drawPath(){
+  var v=$('#path-in').value,r=parsePath(v);
+  var h='';
+  if(r.folder)h+='<span class="pf">'+esc(r.folder)+'</span>';
+  if(r.name)h+='<span class="pn">'+esc(r.name)+'</span>';
+  if(r.ext)h+='<span class="pe">'+esc(r.ext)+'</span>';
+  $('#path-out').innerHTML=h||'<span class="cm0">(scrivi un percorso)</span>';
+  var lg=[];
+  lg.push(r.folder?'cartella: '+esc(r.folder):'nessuna cartella: il file è nella cartella del programma');
+  lg.push(r.name?'nome: '+esc(r.name):'nome mancante');
+  lg.push(r.ext?'estensione: '+esc(r.ext):'nessuna estensione');
+  $('#path-legend').innerHTML=lg.join(' · ');
+}
+$('#path-in').addEventListener('input',drawPath);drawPath();
+
+/* ---------- impacchettatore ---------- */
+function drawPack(){
+  var names=['codice','nome','descrizione','prezzo'];
+  var c=$('#pk-c').value.trim(),n=$('#pk-n').value.trim(),d=$('#pk-d').value.trim(),p=$('#pk-p').value.trim();
+  var price=p===''?'':p+'€';
+  var f=[c,n,d,price];
+  var line=colorLine(f.join(','));
+  $('#pk-out').innerHTML='<span class="lab">1 · la lista</span>['+f.map(function(x,i){return '<span class="f'+i+'">"'+esc(x)+'"</span>'}).join(', ')+']\n'+
+   '<span class="lab">2 · dopo ",".join(...)</span>"'+line+'"\n'+
+   '<span class="lab">3 · dopo + "\\n", pronta per write</span>"'+line+'<span class="eol">\\n</span>"';
+  var w=[];
+  f.forEach(function(x,i){
+    if(x==='')w.push('il campo «'+names[i]+'» è vuoto');
+    else if(x.indexOf(',')>=0)w.push('il campo «'+names[i]+'» contiene una virgola: il CSV lo leggerebbe come due campi');
+  });
+  if(p!==''&&isNaN(Number(p.replace(',','.'))))w.push('il prezzo non è un numero');
+  $('#pk-warn').innerHTML=w.length?'<div class="warn"><strong>Attenzione:</strong> '+w.map(esc).join('; ')+'.</div>':'<div class="tip"><strong>Record valido.</strong> Il prezzo era un numero: <code>str(prezzo) + "€"</code> lo trasforma in stringa.</div>';
+}
+['#pk-c','#pk-n','#pk-d','#pk-p'].forEach(function(s){$(s).addEventListener('input',drawPack)});drawPack();
+
+/* ---------- lezioni: domande di controllo ---------- */
+var LESSONS=[['l1','File'],['l2','Percorso'],['l3','Estensioni'],['l4','Puntatore, EOL, EOF'],['l5','Modalità'],['l6','open e close'],['l7','CSV'],['l8','Leggere'],['l9','Scrivere']];
+var CHECKS={
+ l1:{q:'Perché i programmi usano i file?',o:['Per conservare i dati anche dopo la fine del programma','Per far girare il programma più in fretta','Per sostituire le variabili','Per cambiare il colore del testo'],c:0,w:'Un file è persistente: i dati restano salvati anche quando il programma finisce.'},
+ l2:{q:'Nel percorso `C:\\Users\\sara\\magazzino.csv`, che cos\'è `magazzino`?',o:['Il nome del file','La cartella','L\'estensione','Il puntatore'],c:0,w:'Il nome sta tra l\'ultima barra e il punto. La cartella è `C:\\Users\\sara\\`, l\'estensione è `.csv`.'},
+ l3:{q:'Quale estensione indica un file con celle separate da virgole?',o:['.csv','.txt','.py','.mp3'],c:0,w:'CSV vuol dire Comma-Separated Values, valori separati da virgole.'},
+ l4:{q:'Con quale valore Python segnala la fine del file (EOF)?',o:['La stringa vuota ""','La stringa "\\n"','Il numero 0','La parola EOF'],c:0,w:'EOL è "\\n" (fine riga). EOF è la stringa vuota "" (fine file).'},
+ l5:{q:'Vuoi aggiungere un prodotto senza perdere quelli vecchi. Quale modalità usi?',o:['"a"','"w"','"r"','Nessuna delle tre'],c:0,w:'"a" scrive in fondo al file. "w" cancellerebbe il contenuto vecchio, "r" non permette di scrivere.'},
+ l6:{q:'Che cosa restituisce la funzione `open`?',o:['Il puntatore al file','Il contenuto del file','Il numero di righe','La modalità di accesso'],c:0,w:'open restituisce il puntatore: con quello fai lettura e scrittura, e alla fine lo chiudi con close.'},
+ l7:{q:'In un file CSV, che cosa separa un campo dal successivo?',o:['La virgola','Il punto e virgola','Lo spazio','Il carattere EOF'],c:0,w:'Nei file CSV il separatore è la virgola.'},
+ l8:{q:'Perché nel ciclo di lettura usiamo `riga.strip("\\n")`?',o:['Per togliere il carattere di fine riga','Per dividere la riga nei campi','Per chiudere il file','Per aprire la riga successiva'],c:0,w:'strip("\\n") toglie l\'EOL. Il lavoro di dividere in campi lo fa split(",").'},
+ l9:{q:'Perché prima di `write` aggiungiamo `"\\n"` al record?',o:['Per terminare la riga, così ogni record sta su una riga','Per convertire il prezzo in numero','Per aprire il file in aggiunta','Per separare i campi'],c:0,w:'Senza "\\n" i record verrebbero scritti uno attaccato all\'altro sulla stessa riga.'}
+};
+function mapDraw(){
+  $('#lessonmap').innerHTML=LESSONS.map(function(l,i){return '<button class="chip'+(P.lessons[l[0]]?' done':'')+'" data-l="'+l[0]+'">'+(i+1)+' · '+esc(l[1])+'</button>'}).join('');
+  $$('.lesson').forEach(function(s){s.classList.toggle('done',!!P.lessons[s.dataset.id])});
+}
+$('#lessonmap').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-l]');if(!b)return;
+  var s=$('.lesson[data-id="'+b.dataset.l+'"]');if(s){var y=s.getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:y,behavior:smooth})}
+});
+$$('.lesson').forEach(function(sec){
+  var id=sec.dataset.id,d=CHECKS[id];if(!d)return;
+  var box=document.createElement('div');box.className='check';
+  box.innerHTML='<h4>Controlla di aver capito</h4><div><strong>'+fmt(d.q)+'</strong></div><div class="opts">'+
+    shuffle(d.o.map(function(t,i){return i})).map(function(i,n){return '<button class="opt" data-i="'+i+'"><span class="ol">'+'ABCD'[n]+'</span><span>'+fmt(d.o[i])+'</span></button>'}).join('')+'</div><div class="fb-slot" aria-live="polite"></div>';
+  sec.appendChild(box);
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('.opt');if(!b||b.disabled)return;
+    var i=+b.dataset.i,slot=$('.fb-slot',box);
+    if(i===d.c){
+      $$('.opt',box).forEach(function(x){x.disabled=true});b.classList.add('good');
+      slot.innerHTML='<div class="fb good"><strong>Giusto!</strong> '+fmt(d.w)+'</div>';
+      P.lessons[id]=true;save();mapDraw();
+    }else{
+      b.classList.add('bad');b.disabled=true;
+      slot.innerHTML='<div class="fb bad"><strong>Non proprio.</strong> Rileggi la lezione e riprova con un\'altra risposta.</div>';
+    }
+  });
+  if(P.lessons[id]){
+    $$('.opt',box).forEach(function(x){x.disabled=true;if(+x.dataset.i===d.c)x.classList.add('good')});
+    $('.fb-slot',box).innerHTML='<div class="fb good"><strong>Già fatta.</strong> '+fmt(d.w)+'</div>';
+  }
+});
+
+/* ---------- glossario ---------- */
+var GL=[
+ ['Campo','Un singolo dato di un record, per esempio il nome o il prezzo.'],
+ ['Codice prodotto','Valore unico che identifica un prodotto, per esempio P003.'],
+ ['Eccezione','Errore che Python segnala quando non può eseguire un\'operazione, per esempio aprire con "r" un file che non esiste.'],
+ ['EOF','End Of File: la fine del file, rappresentata dalla stringa vuota "".'],
+ ['EOL','End Of Line: la fine della riga, rappresentata da "\\n".'],
+ ['Estensione','La parte finale del nome che indica il tipo di file, come .txt o .csv.'],
+ ['File','Collezione di informazioni salvata in modo persistente in un computer.'],
+ ['Intestazione','La prima riga di un CSV, con i nomi delle colonne.'],
+ ['Modalità di apertura','Come apriamo il file: "r" lettura, "a" aggiunta, "w" scrittura.'],
+ ['Percorso','Stringa che identifica un file: cartella, nome ed estensione.'],
+ ['Persistente','Che resta salvato anche quando il programma finisce.'],
+ ['Puntatore','La posizione corrente nel file. È anche ciò che restituisce open.'],
+ ['Record','Una riga del CSV: una sequenza di dati separati da virgole, come una tupla.'],
+ ['Separatore','Il carattere che divide i campi. Nei CSV è la virgola.'],
+ ['Stringa','Una sequenza di caratteri. Le righe lette da un file sono stringhe.']
+];
+function glDraw(){
+  var q=$('#gl-q').value.trim().toLowerCase();
+  var h=GL.filter(function(g){return !q||g[0].toLowerCase().indexOf(q)>=0||g[1].toLowerCase().indexOf(q)>=0}).map(function(g){return '<div><dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd></div>'}).join('');
+  $('#gl-list').innerHTML=h||'<p class="sub">Nessun termine trovato.</p>';
+}
+$('#gl-q').addEventListener('input',glDraw);glDraw();
+
+/* ---------- simulatore: passi ---------- */
+function rs(s){return "'"+s.replace(/\n/g,'\\n')+"'"}
+function rl(a){return '['+a.map(rs).join(', ')+']'}
+function readSteps(){
+  var S=[],out=[],L=FILE0;
+  S.push({cl:0,ptr:0,read:null,lines:L,vars:[['p','puntatore al file (aperto in lettura)']],out:[],note:'<strong>open</strong> apre il file in lettura e restituisce il puntatore <code>p</code>. Il puntatore parte dall\'inizio del file.'});
+  L.forEach(function(line,i){
+    var raw=line+'\n',parts=line.split(',');
+    S.push({cl:1,ptr:i+1,read:i,lines:L,vars:[['p','puntatore'],['riga',rs(raw)]],out:out.slice(),note:'Il ciclo <strong>for</strong> legge la riga '+(i+1)+' ('+(i===0?'l\'intestazione':'un prodotto')+'). Il puntatore avanza alla riga successiva. <code>riga</code> contiene il testo completo, con il <code>\\n</code> in fondo.'});
+    S.push({cl:2,ptr:i+1,read:i,lines:L,vars:[['p','puntatore'],['riga',rs(line)]],out:out.slice(),note:'<strong>strip("\\n")</strong> toglie l\'EOL. Adesso <code>riga</code> è una stringa senza <code>\\n</code>.'});
+    S.push({cl:3,ptr:i+1,read:i,lines:L,vars:[['p','puntatore'],['riga',rl(parts)]],out:out.slice(),note:'<strong>split(",")</strong> taglia la stringa a ogni virgola. Ora <code>riga</code> è una <strong>lista di 4 campi</strong>: <code>riga[0]</code> è il '+(i===0?'titolo della colonna codice':'codice '+parts[0])+'.'});
+    out.push(rl(parts));
+    S.push({cl:4,ptr:i+1,read:i,lines:L,vars:[['p','puntatore'],['riga',rl(parts)]],out:out.slice(),note:'<strong>print</strong> mostra la lista dei campi nell\'output.'});
+  });
+  S.push({cl:1,ptr:L.length,read:null,lines:L,vars:[['p','puntatore'],['riga','""']],out:out.slice(),note:'Il puntatore è alla fine del file: Python legge la <strong>stringa vuota ""</strong>, cioè l\'<strong>EOF</strong>. Il ciclo <code>for</code> si ferma da solo.'});
+  S.push({cl:5,ptr:L.length,read:null,lines:L,vars:[['p','file chiuso']],out:out.slice(),note:'<strong>close</strong> chiude il file. Fatto: abbiamo letto tutto il magazzino.'});
+  return S;
+}
+function writeSteps(){
+  var S=[],base=FILE0.slice();
+  var NEW=[['P004','scarpe','mocassini marroni','68.50€'],['P005','cintura','cintura di pelle','37.60€']];
+  var pv='[ ["P004", "scarpe", …], ["P005", "cintura", …] ]';
+  S.push({cl:1,ptr:null,newFrom:null,lines:base.slice(),vars:[['prodotti',pv]],note:'Prepariamo i prodotti da aggiungere: una lista di liste. Ogni lista interna è un record con i suoi 4 campi, codice compreso.'});
+  S.push({cl:5,ptr:base.length,newFrom:null,lines:base.slice(),vars:[['prodotti',pv],['p','puntatore (modalità "a")']],note:'Con <strong>"a"</strong> il puntatore parte dalla <strong>fine</strong> del file: i vecchi prodotti restano dove sono.'});
+  var cur=base.slice();
+  NEW.forEach(function(rec,k){
+    var joined=rec.join(','),withEol=joined+'\n',from=cur.length;
+    S.push({cl:6,ptr:cur.length,newFrom:k?from-k:null,lines:cur.slice(),vars:[['p','puntatore'],['prodotto',rl(rec)]],note:'Il ciclo prende il prodotto numero '+(k+1)+': è una <strong>lista</strong> di 4 stringhe.'});
+    S.push({cl:7,ptr:cur.length,newFrom:null,lines:cur.slice(),vars:[['p','puntatore'],['prodotto',rs(joined)]],note:'<strong>",".join(prodotto)</strong> unisce i campi in una sola stringa, separati da virgole.'});
+    S.push({cl:8,ptr:cur.length,newFrom:null,lines:cur.slice(),vars:[['p','puntatore'],['prodotto',rs(withEol)]],note:'Aggiungiamo <code>"\\n"</code> in fondo: così il record occupa una riga intera.'});
+    cur=cur.concat([joined]);
+    S.push({cl:9,ptr:cur.length,newFrom:base.length,lines:cur.slice(),vars:[['p','puntatore'],['prodotto',rs(withEol)]],note:'<strong>write</strong> scrive la stringa nel file, dopo l\'ultima riga. Il file ha una riga in più.'});
+  });
+  S.push({cl:6,ptr:cur.length,newFrom:base.length,lines:cur.slice(),vars:[['p','puntatore']],note:'Non ci sono più prodotti da scrivere: il ciclo <code>for</code> termina.'});
+  S.push({cl:10,ptr:cur.length,newFrom:base.length,lines:cur.slice(),vars:[['p','file chiuso']],note:'<strong>close</strong> chiude il file. Il magazzino ora contiene 5 prodotti.'});
+  return S;
+}
+function stepper(root,steps){
+  var code=$('.code',root),strip=$('.s-strip',root),vars=$('.s-vars',root),out=$('.s-out',root),note=$('.s-note',root),cnt=$('.s-count',root);
+  var bPrev=$('[data-a=prev]',root),bNext=$('[data-a=next]',root),bAuto=$('[data-a=auto]',root),bReset=$('[data-a=reset]',root);
+  var k=0,timer=null;
+  function draw(){
+    var s=steps[k];
+    $$('.cl',code).forEach(function(e){e.classList.toggle('on',+e.dataset.i===s.cl)});
+    strip.innerHTML=stripHTML({lines:s.lines,ptr:s.ptr,read:s.read,newFrom:s.newFrom});
+    vars.innerHTML=s.vars.map(function(v){return '<div><b>'+esc(v[0])+'</b> = '+esc(v[1])+'</div>'}).join('');
+    if(out)out.innerHTML='<span class="lab">Output</span>'+(s.out&&s.out.length?esc(s.out.join('\n')):'<span class="cm0">(ancora niente)</span>');
+    note.innerHTML=s.note;
+    cnt.textContent='Passo '+(k+1)+' di '+steps.length;
+    bPrev.disabled=k===0;bNext.disabled=k===steps.length-1;
+  }
+  function stop(){if(timer){clearInterval(timer);timer=null}bAuto.textContent='▶ Esegui da solo';bAuto.setAttribute('aria-pressed','false')}
+  bPrev.addEventListener('click',function(){stop();if(k>0){k--;draw()}});
+  bNext.addEventListener('click',function(){stop();if(k<steps.length-1){k++;draw()}});
+  bReset.addEventListener('click',function(){stop();k=0;draw()});
+  bAuto.addEventListener('click',function(){
+    if(timer){stop();return}
+    if(k===steps.length-1)k=0;
+    bAuto.textContent='⏸ Pausa';bAuto.setAttribute('aria-pressed','true');draw();
+    timer=setInterval(function(){if(k<steps.length-1){k++;draw()}else{stop()}},1700);
+  });
+  root._stop=stop;draw();
+}
+stepper($('#sim-read'),readSteps());
+stepper($('#sim-write'),writeSteps());
+function stopAll(){$$('.sim').forEach(function(r){if(r._stop)r._stop()})}
+
+/* ---------- laboratorio modalità ---------- */
+var lab={mode:'r',ex:true};
+var ROW='P006,calze,calze di cotone,3.50€';
+function labCompute(mode,ex,action){
+  var base=ex?FILE0.slice():null,after=base,kind='ok',msg='',note='';
+  if(mode==='r'){
+    if(!ex){kind='err';msg="FileNotFoundError: [Errno 2] No such file or directory: 'magazzino.csv'";note='Con "r" il file deve già esistere. Se non c\'è, Python solleva un\'eccezione.'}
+    else if(action==='read'){msg='Lettura riuscita: 4 righe lette.';note='"r" serve proprio a leggere. Il file non cambia.'}
+    else{kind='err';msg='io.UnsupportedOperation: not writable';note='"r" è solo lettura: non puoi scrivere. Per aggiungere righe serve "a".'}
+  }else if(mode==='w'){
+    if(action==='write'){after=[ROW];msg='Scrittura riuscita.';note=ex?'Il vecchio contenuto è stato cancellato: restano solo i dati nuovi. Hai perso i 3 prodotti e l\'intestazione!':'Il file non esisteva: "w" lo ha creato. Contiene una sola riga, senza intestazione.'}
+    else{after=[];kind='err';msg='io.UnsupportedOperation: not readable';note=(ex?'Attenzione: già con open("w") il file è stato svuotato. ':'open("w") ha creato un file vuoto. ')+'Inoltre "w" non permette di leggere.'}
+  }else{
+    if(action==='write'){after=ex?base.concat([ROW]):[ROW];msg='Scrittura riuscita.';note=ex?'Il nuovo record è stato scritto in fondo. I prodotti vecchi sono al loro posto.':'Il file non esisteva: "a" lo ha creato. Contiene una sola riga, senza intestazione.'}
+    else{after=ex?base:[];kind='err';msg='io.UnsupportedOperation: not readable';note=ex?'"a" non permette di leggere. Il file non è cambiato.':'open("a") ha creato un file vuoto, ma "a" non permette di leggere.'}
+  }
+  return {before:base,after:after,kind:kind,msg:msg,note:note};
+}
+function labShow(action){
+  var r=labCompute(lab.mode,lab.ex,action);
+  var m=lab.mode;
+  var code='p = open("magazzino.csv", "'+m+'")\n'+(action==='write'?'p.write("'+ROW+'\\n")':'riga = p.readline()')+'\np.close()';
+  function box(lines,title,empty){return '<div><h4>'+title+'</h4>'+(lines===null?'<div class="out">il file non esiste</div>':stripHTML({lines:lines,ptr:null,empty:empty}))+'</div>'}
+  $('#lab-out').innerHTML='<pre class="code" data-hl>'+esc(code)+'</pre>'+
+    '<div class="errbox '+r.kind+'">'+esc(r.msg)+'</div>'+
+    '<p>'+esc(r.note)+'</p>'+
+    '<div class="labres">'+box(r.before,'Prima','(file vuoto)')+box(r.after,'Dopo','(file vuoto)')+'</div>';
+  $$('#lab-out pre[data-hl]').forEach(renderCode);
+}
+$$('[data-mode]').forEach(function(b){b.addEventListener('click',function(){lab.mode=b.dataset.mode;$$('[data-mode]').forEach(function(x){x.classList.toggle('on',x===b)});$('#lab-out').innerHTML=''})});
+$$('[data-ex]').forEach(function(b){b.addEventListener('click',function(){lab.ex=b.dataset.ex==='1';$$('[data-ex]').forEach(function(x){x.classList.toggle('on',x===b)});$('#lab-out').innerHTML=''})});
+$('#lab-read').addEventListener('click',function(){labShow('read')});
+$('#lab-write').addEventListener('click',function(){labShow('write')});
+
+/* ---------- flashcard ---------- */
+var T1='File e percorso',T2='Puntatore e modalità',T3='CSV',T4='Leggere',T5='Scrivere';
+var FC=[
+ {t:T1,q:'Che cos\'è un file?',a:'Una collezione di informazioni salvata in modo persistente in un computer.'},
+ {t:T1,q:'Da quali tre parti è formato il percorso di un file?',a:'Dalla cartella che contiene il file, dal nome e dall\'estensione.'},
+ {t:T1,q:'Nel percorso C:\\Users\\sara\\magazzino.csv, qual è l\'estensione?',a:'.csv'},
+ {t:T1,q:'Che cosa contiene un file .txt?',a:'Testo libero e stringhe, senza una struttura ben definita.'},
+ {t:T3,q:'Che cosa significa CSV?',a:'Comma-Separated Values: valori separati da virgole. Sono file di testo con dati strutturati, simili a tabelle.'},
+ {t:T2,q:'Che cos\'è il puntatore?',a:'La posizione corrente nel file. Avanza mentre leggiamo.'},
+ {t:T2,q:'Che cos\'è l\'EOL?',a:'End Of Line, la fine della riga. Si rappresenta con "\\n" (newline, «nuova riga»).'},
+ {t:T2,q:'Che cos\'è l\'EOF?',a:'End Of File, la fine del file. Si rappresenta con la stringa vuota "".'},
+ {t:T2,q:'Dove si trova il puntatore subito dopo open(…, "r")?',a:'All\'inizio del file.'},
+ {t:T2,q:'Dove si trova il puntatore subito dopo open(…, "a")?',a:'Alla fine del file, così i dati vecchi restano.'},
+ {t:T2,q:'Che cosa fa la modalità "r"?',a:'Apre in sola lettura. Se il file non esiste, solleva un\'eccezione.'},
+ {t:T2,q:'Che cosa fa la modalità "a"?',a:'Apre in aggiunta, cioè scrive in fondo. Se il file non esiste, lo crea.'},
+ {t:T2,q:'Che cosa fa la modalità "w"?',a:'Apre in scrittura. Se il file non esiste, lo crea. Se esiste, lo sovrascrive: il contenuto vecchio si perde.'},
+ {t:T2,q:'Che cosa restituisce la funzione open?',a:'Il puntatore al file.'},
+ {t:T2,q:'Come si chiude un file?',a:'Con il metodo close() sul puntatore: p.close()'},
+ {t:T3,q:'Che cos\'è un record in un CSV?',a:'Una riga del file: una sequenza di dati separati da virgole, come una tupla in Python.'},
+ {t:T3,q:'Che cosa contiene di solito la prima riga di un CSV?',a:'L\'intestazione della tabella, cioè i nomi delle colonne.'},
+ {t:T3,q:'Nel magazzino, che cosa identifica un prodotto in modo unico?',a:'Il codice prodotto, per esempio P003.'},
+ {t:T4,q:'Che cosa fa riga.strip("\\n")?',a:'Rimuove il carattere di fine riga (EOL) dalla stringa.'},
+ {t:T4,q:'Che cosa fa riga.split(",")?',a:'Divide la stringa nei campi separati da virgola e restituisce una lista.'},
+ {t:T4,q:'Dopo split, che cosa vale riga[3] per "P003,jeans,jeans slim fit,11.95€"?',a:'"11.95€": il prezzo. Gli indici partono da 0, quindi il quarto campo ha indice 3.'},
+ {t:T5,q:'Che cosa fa ",".join(prodotto)?',a:'Unisce i campi della lista in un\'unica stringa, separati da virgole.'},
+ {t:T5,q:'Perché aggiungiamo "\\n" prima di write?',a:'Per terminare la riga: ogni record deve stare su una riga diversa.'},
+ {t:T5,q:'Come si scrive un campo numerico in un CSV?',a:'Lo si converte in stringa con str(), perché il record è una stringa.'}
+];
+FC.forEach(function(c,i){c.id='c'+i});
+var fc={filter:'all',deck:[],pos:0,flip:false};
+function fcBuild(keep){
+  var d=FC.filter(function(c){return fc.filter==='all'||(fc.filter==='rev'?P.cards[c.id]==='r':c.t===fc.filter)});
+  fc.deck=d;if(!keep)fc.pos=0;if(fc.pos>=d.length)fc.pos=0;fc.flip=false;
+}
+function fcFilters(){
+  var rev=FC.filter(function(c){return P.cards[c.id]==='r'}).length;
+  var f=[['all','Tutte ('+FC.length+')'],['rev','Da ripassare ('+rev+')']].concat([T1,T2,T3,T4,T5].map(function(t){return [t,t]}));
+  $('#fc-filters').innerHTML=f.map(function(x){return '<button class="chip'+(fc.filter===x[0]?' on':'')+'" data-f="'+esc(x[0])+'">'+esc(x[1])+'</button>'}).join('');
+}
+function fcDraw(){
+  fcFilters();
+  var known=FC.filter(function(c){return P.cards[c.id]==='k'}).length;
+  $('#fc-meter').style.width=(known/FC.length*100)+'%';
+  var st=$('#fc-stage');
+  if(!fc.deck.length){
+    st.innerHTML='<div class="card"><p>Non ci sono carte in questo gruppo. Ottimo lavoro, oppure scegli un altro filtro.</p></div>';
+    $('#fc-info').textContent='Sai già '+known+' carte su '+FC.length+'.';
+    return;
+  }
+  var c=fc.deck[fc.pos],st2=P.cards[c.id];
+  $('#fc-info').textContent='Carta '+(fc.pos+1)+' di '+fc.deck.length+' · sai già '+known+' carte su '+FC.length+(st2==='k'?' · questa la sai':st2==='r'?' · questa è da ripassare':'');
+  st.innerHTML='<button class="fcard'+(fc.flip?' flip':'')+'" id="fc-card" aria-label="Carta: '+esc(c.q)+'. Premi per girarla."><div class="fcin">'+
+    '<div class="face front"><span class="tag">'+esc(c.t)+' · domanda</span><span class="big">'+esc(c.q)+'</span><span class="tag">Tocca per girare</span></div>'+
+    '<div class="face back"><span class="tag">risposta</span><span class="ans">'+esc(c.a)+'</span></div></div></button>';
+  $('#fc-card').addEventListener('click',fcFlip);
+}
+function fcFlip(){if(!fc.deck.length)return;fc.flip=!fc.flip;var c=$('#fc-card');if(c)c.classList.toggle('flip',fc.flip)}
+function fcMove(d){if(!fc.deck.length)return;fc.pos=(fc.pos+d+fc.deck.length)%fc.deck.length;fc.flip=false;fcDraw()}
+function fcMark(v){
+  if(!fc.deck.length)return;
+  P.cards[fc.deck[fc.pos].id]=v;save();
+  if(fc.filter==='rev'&&v==='k'){fcBuild(true);fcDraw()}else{fcMove(1)}
+}
+$('#fc-filters').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(!b)return;fc.filter=b.dataset.f;fcBuild();fcDraw()});
+$('#fc-prev').addEventListener('click',function(){fcMove(-1)});
+$('#fc-next').addEventListener('click',function(){fcMove(1)});
+$('#fc-flip').addEventListener('click',fcFlip);
+$('#fc-shuf').addEventListener('click',function(){fc.deck=shuffle(fc.deck);fc.pos=0;fc.flip=false;fcDraw()});
+$('#fc-know').addEventListener('click',function(){fcMark('k')});
+$('#fc-rev').addEventListener('click',function(){fcMark('r')});
+document.addEventListener('keydown',function(e){
+  if($('#view-flashcard').hidden)return;
+  var tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT'||tag==='TEXTAREA')return;
+  if(e.key==='ArrowRight'){fcMove(1)}else if(e.key==='ArrowLeft'){fcMove(-1)}
+  else if(e.key===' '&&tag!=='BUTTON'){e.preventDefault();fcFlip()}
+});
+fcBuild();fcDraw();
+
+/* ---------- test: 20 domande ---------- */
+var QUIZ=[
+ {t:T1,q:'Che cosa significa che un file è «persistente»?',o:['I dati restano salvati anche quando il programma finisce','I dati si cancellano quando il programma finisce','I dati si possono leggere una sola volta','I dati stanno solo nella RAM del programma'],c:0,h:'Pensa a un quaderno: lo chiudi e domani ritrovi le pagine scritte.',e:'Persistente vuol dire che le informazioni restano salvate anche dopo la fine del programma.'},
+ {t:T1,q:'Da quali parti è composto il percorso di un file?',o:['Cartella, nome ed estensione','Puntatore, EOL ed EOF','Lettura, scrittura e aggiunta','Record, campo e intestazione'],c:0,h:'Sono tre parti: dove si trova, come si chiama, di che tipo è.',e:'Il percorso è formato dalla cartella che contiene il file, dal nome e dall\'estensione.'},
+ {t:T1,q:'Qual è l\'estensione di `C:\\Users\\sara\\magazzino.csv`?',o:['.csv','magazzino','C:\\Users','sara'],c:0,h:'L\'estensione è la parte finale, dopo il punto.',e:'Il nome è magazzino, la cartella è C:\\Users\\sara\\ e l\'estensione è .csv.'},
+ {t:T3,q:'Quale tipo di file contiene informazioni strutturate, simili a tabelle, con le celle separate da virgole?',o:['.csv','.txt','.py','.mp3'],c:0,h:'La sigla significa Comma-Separated Values.',e:'I file .csv sono file di testo strutturati. I .txt hanno testo libero.'},
+ {t:T3,q:'Quale carattere separa i campi in un file CSV?',o:['La virgola','Il punto','I due punti','Lo spazio'],c:0,h:'Guarda la prima parola della sigla CSV: Comma.',e:'Comma significa virgola: nei CSV i campi sono separati da virgole.'},
+ {t:T3,q:'Che cosa contiene di solito la prima riga di un file CSV?',o:['L\'intestazione della tabella','L\'ultimo record inserito','Il percorso del file','Il carattere EOF'],c:0,h:'Nella tabella corrisponde ai titoli delle colonne.',e:'La prima riga di solito è l\'intestazione: codice, nome, descrizione, prezzo.'},
+ {t:T3,q:'In un file CSV, a che cosa corrisponde una riga?',o:['A un record','A un campo','A un\'estensione','A un puntatore'],c:0,h:'Una riga è una sequenza di dati, come una tupla in Python.',e:'Ogni riga del file è un record, cioè una sequenza di campi separati da virgole.'},
+ {t:T2,q:'Che cos\'è il puntatore di un file?',o:['La posizione corrente nel file','Il nome del file','L\'ultima riga del file','La cartella del file'],c:0,h:'Immagina il dito che segui sulla pagina mentre leggi.',e:'Il puntatore rappresenta la posizione corrente nel file e avanza mentre leggiamo.'},
+ {t:T2,q:'Con quale stringa Python rappresenta la fine di una riga (EOL)?',o:['`\\n`','`""`','`,`','`\\t`'],c:0,h:'La «n» sta per newline, nuova riga.',e:'L\'EOL è la stringa \\n. La stringa vuota "" è invece l\'EOF.'},
+ {t:T2,q:'Con quale valore Python rappresenta la fine del file (EOF)?',o:['La stringa vuota `""`','La stringa `"\\n"`','Il numero 0','Il valore None'],c:0,h:'Quando non c\'è più niente da leggere, la riga letta è vuota.',e:'L\'EOF è la stringa vuota "". Il ciclo for si ferma proprio quando la incontra.'},
+ {t:T2,q:'Che cosa succede con `open("magazzino.csv", "r")` se il file non esiste?',o:['Python solleva un\'eccezione','Python crea il file vuoto','Python crea il file con l\'intestazione','Python restituisce la stringa vuota'],c:0,h:'"r" vuol dire solo lettura: non crea niente.',e:'In modalità "r" il file deve esistere già, altrimenti si ha una eccezione (FileNotFoundError).'},
+ {t:T2,q:'Che cosa succede con `open("nuovo.csv", "a")` se il file non esiste?',o:['Python lo crea','Python solleva un\'eccezione','Python non fa nulla','Python chiude il programma'],c:0,h:'Confronta con la tabella delle modalità: "a" e "w" hanno la stessa regola per i file nuovi.',e:'Con "a" (e con "w") un file inesistente viene creato.'},
+ {t:T2,q:'In `magazzino.csv` ci sono 5 prodotti. Che cosa succede se lo apri con `"w"`?',o:['Il contenuto vecchio viene sovrascritto','I nuovi dati vanno in fondo','Il file si apre solo in lettura','Il file viene copiato'],c:0,h:'w = write: scrive al posto di quello che c\'è.',e:'"w" sovrascrive: i 5 prodotti vecchi si perdono.'},
+ {t:T2,q:'Vuoi aggiungere un prodotto senza perdere quelli già presenti. Quale modalità usi?',o:['"a"','"w"','"r"','Nessuna: devi creare un altro file'],c:0,h:'a = append, cioè aggiungere in coda.',e:'"a" apre in aggiunta: il puntatore parte dalla fine e i vecchi prodotti restano.'},
+ {t:T2,q:'Che cosa restituisce la funzione `open`?',o:['Il puntatore al file','Il contenuto del file','Il numero di righe','Il percorso del file'],c:0,h:'È la variabile p di p = open(…).',e:'open restituisce il puntatore al file, con cui poi leggiamo o scriviamo.'},
+ {t:T2,q:'Perché si scrive `p.close()` alla fine?',o:['Per chiudere il file al termine delle operazioni','Per cancellare il file dal disco','Per tornare alla prima riga','Per aprire il file in scrittura'],c:0,h:'Apri → lavora → …',e:'close chiude il file quando abbiamo finito di leggere o scrivere.'},
+ {t:T4,q:'Che cosa fa `riga.strip("\\n")`?',o:['Toglie il carattere di fine riga','Divide la riga in campi','Aggiunge un a capo','Converte la riga in numero'],c:0,h:'"\\n" è l\'EOL.',e:'strip("\\n") rimuove l\'EOL, così l\'ultimo campo non si porta dietro un a capo.'},
+ {t:T4,q:'Dopo `riga = "P002,cappello,cappellino di lana,7.00€".split(",")`, quanto vale `riga[0]`?',o:['\'P002\'','\'cappello\'','\'7.00€\'','\'P\''],c:0,h:'Gli indici partono da 0: il primo campo è il codice prodotto.',e:'split(",") dà ["P002", "cappello", "cappellino di lana", "7.00€"]. Il primo elemento, indice 0, è il codice.'},
+ {t:T5,q:'Che cosa fa `",".join(prodotto)`, con `prodotto` lista di stringhe?',o:['Unisce i campi in una stringa separata da virgole','Divide la stringa in una lista','Toglie le virgole dalla stringa','Scrive la stringa sul file'],c:0,h:'È il contrario di split.',e:'join impacchetta il record: unisce i campi con la virgola. Poi serve ancora "\\n" e write.'},
+ {t:T5,q:'Il prezzo è un numero (per esempio 68.5). Che cosa devi fare prima di usare `join`?',o:['Convertirlo in stringa con `str()`','Convertirlo in lista','Aprire il file in modalità "r"','Niente: join accetta anche i numeri'],c:0,h:'Il record sul file è fatto di una stringa.',e:'join lavora solo con stringhe. Un numero va convertito con str(), per esempio str(68.5) + "€".'}
+];
+var QZ=null;
+function qzIntro(){
+  $('#qz').innerHTML='<h3>Pronto? Sono 20 domande</h3><p>Ogni domanda ha 4 risposte, un suggerimento e una spiegazione. Gli argomenti sono: file e percorso, CSV, puntatore e modalità, lettura e scrittura.</p>'+
+   '<p>'+(P.quizBest?'Il tuo punteggio migliore: <strong>'+P.quizBest+' su 20</strong>.':'Non hai ancora fatto il test.')+'</p><button class="btn" id="qz-start">Inizia il test</button>';
+  $('#qz-start').addEventListener('click',function(){qzStart(QUIZ)});
+}
+function qzStart(list){
+  QZ={list:list.map(function(q){return {q:q,idx:shuffle([0,1,2,3])}}),i:0,res:[],full:list.length===QUIZ.length,hint:false,done:false};
+  qzDraw();
+}
+function qzPips(){
+  return '<div class="pips" aria-hidden="true">'+QZ.list.map(function(_,j){var r=QZ.res[j];return '<i class="'+(r?(r.ok?'ok':'no'):(j===QZ.i?'cur':''))+'"></i>'}).join('')+'</div>';
+}
+function qzDraw(){
+  if(QZ.i>=QZ.list.length){qzEnd();return}
+  var it=QZ.list[QZ.i],q=it.q;
+  QZ.hint=false;QZ.done=false;
+  $('#qz').innerHTML=qzPips()+'<p class="qtopic">Domanda '+(QZ.i+1)+' di '+QZ.list.length+' · '+esc(q.t)+'</p><h3 class="qq">'+fmt(q.q)+'</h3>'+
+    '<div class="opts">'+it.idx.map(function(oi,n){return '<button class="opt" data-oi="'+oi+'"><span class="ol">'+'ABCD'[n]+'</span><span>'+fmt(q.o[oi])+'</span></button>'}).join('')+'</div>'+
+    '<div id="qz-hint"></div><div id="qz-fb" aria-live="polite"></div>'+
+    '<div class="row"><button class="btn ghost" id="qz-hbtn">Mostra il suggerimento</button><button class="btn" id="qz-next" hidden>'+(QZ.i===QZ.list.length-1?'Vedi il risultato':'Avanti')+'</button></div>';
+  $('#qz-hbtn').addEventListener('click',function(){
+    QZ.hint=true;$('#qz-hint').innerHTML='<div class="hintbox"><strong>Suggerimento.</strong> '+fmt(q.h)+'</div>';this.hidden=true;
+  });
+  $$('#qz .opt').forEach(function(b){b.addEventListener('click',function(){
+    if(QZ.done)return;QZ.done=true;
+    var oi=+b.dataset.oi,ok=oi===q.c;
+    $$('#qz .opt').forEach(function(x){x.disabled=true;if(+x.dataset.oi===q.c)x.classList.add('good')});
+    if(!ok)b.classList.add('bad');
+    QZ.res[QZ.i]={ok:ok,hint:QZ.hint};
+    $('#qz-fb').innerHTML='<div class="fb '+(ok?'good':'bad')+'"><strong>'+(ok?'Giusto!':'Non proprio.')+'</strong> '+fmt(q.e)+'</div>';
+    $('#qz-hbtn').hidden=true;$('#qz-next').hidden=false;$('#qz-next').focus();
+  })});
+  $('#qz-next').addEventListener('click',function(){QZ.i++;qzDraw();window.scrollTo({top:$('#view-test').getBoundingClientRect().top+window.scrollY-110,behavior:smooth})});
+}
+function qzEnd(){
+  var n=QZ.res.filter(function(r){return r.ok}).length,tot=QZ.list.length;
+  var hints=QZ.res.filter(function(r){return r.hint}).length;
+  if(QZ.full&&n>P.quizBest){P.quizBest=n;save()}
+  var by={};QZ.list.forEach(function(it,j){var t=it.q.t;by[t]=by[t]||{ok:0,n:0};by[t].n++;if(QZ.res[j].ok)by[t].ok++});
+  var msg=n===tot?'Perfetto! Hai risposto bene a tutto.':n>=tot*0.8?'Molto bene! Ripassa solo i punti sbagliati.':n>=tot*0.6?'Buon inizio. Rivedi le lezioni sugli errori e riprova.':'Rileggi la teoria e usa le flashcard, poi riprova: ce la fai.';
+  var wrong=[];QZ.list.forEach(function(it,j){if(!QZ.res[j].ok)wrong.push(it.q)});
+  $('#qz').innerHTML=qzPips()+'<h3>Risultato</h3><p class="score">'+n+' / '+tot+'</p><p>'+msg+' Hai usato il suggerimento '+hints+(hints===1?' volta.':' volte.')+'</p>'+
+   '<div class="bars">'+Object.keys(by).map(function(t){var b=by[t];return '<div class="bar"><span>'+esc(t)+'</span><div class="meter"><i style="width:'+(b.ok/b.n*100)+'%"></i></div><span>'+b.ok+'/'+b.n+'</span></div>'}).join('')+'</div>'+
+   (wrong.length?'<h3>Da rivedere</h3>'+wrong.map(function(q){return '<div class="rev"><strong>'+fmt(q.q)+'</strong><br>Risposta giusta: '+fmt(q.o[q.c])+'<br><span class="sub">'+fmt(q.e)+'</span></div>'}).join(''):'')+
+   '<div class="row" style="margin-top:1rem">'+(wrong.length?'<button class="btn" id="qz-again-w">Rifai solo gli errori</button>':'')+'<button class="btn ghost" id="qz-again">Ricomincia da capo</button></div>';
+  if($('#qz-again-w'))$('#qz-again-w').addEventListener('click',function(){qzStart(wrong)});
+  $('#qz-again').addEventListener('click',function(){qzStart(QUIZ)});
+}
+qzIntro();
+
+/* ---------- sfide ---------- */
+var FILES=[
+ {name:'rubrica.csv',lines:['nome,cognome,telefono,città','Marco,Rossi,3331234567,Bari','Giulia,Verdi,3479876543,Roma','Luca,Bianchi,3205550123,Napoli'],note:'4 campi: nome, cognome, telefono, città. Ha l\'intestazione.'},
+ {name:'voti.csv',lines:['Anna,informatica,8','Marco,informatica,6.5','Giulia,informatica,9','Luca,informatica,7.5'],note:'3 campi: studente, materia, voto. Non ha l\'intestazione.'},
+ {name:'libri.csv',lines:['id,titolo,autore,anno','L001,Il nome della rosa,Umberto Eco,1980','L002,Se questo è un uomo,Primo Levi,1947','L003,Il barone rampante,Italo Calvino,1957'],note:'4 campi: id, titolo, autore, anno. Ha l\'intestazione.'},
+ {name:'diario.txt',plain:true,lines:['Oggi ho studiato i file in Python.','Domani ripasso le modalità di apertura.','Ho capito la differenza tra r, a e w.'],note:'Testo libero: una frase per riga, nessun campo da dividere.'},
+ {name:'punteggi.csv',lines:['giocatore,punti','Luca,120','Sara,95'],note:'2 campi: giocatore, punti. Ha l\'intestazione.'}
+];
+$('#sf-files').innerHTML=FILES.map(function(f){return '<div>'+stripHTML({name:f.name,lines:f.lines,plain:f.plain})+'<p class="legend">'+esc(f.note)+'</p></div>'}).join('');
+
+/* --- ordina il codice --- */
+var PUZ=[
+ {id:'pz1',ctx:'Magazzino',title:'Leggere i prodotti da magazzino.csv',ok:'È il programma di lettura della lezione 8.',lines:[
+   {id:'a',t:'p = open("magazzino.csv", "r")'},{id:'b',t:'for riga in p:'},{id:'c',t:'    riga = riga.strip("\\n")'},{id:'d',t:'    riga = riga.split(",")'},{id:'e',t:'    print(riga)'},{id:'f',t:'p.close()'}],
+   cons:[['a','b','Prima di leggere devi aprire il file: open viene per prima.'],['b','c','Il ciclo for deve comparire prima delle righe che stanno al suo interno.'],['c','d','Prima si toglie l\'EOL con strip, poi si divide in campi con split. Dopo lo split riga è una lista e non ha più strip.'],['d','e','Prima si prepara la lista dei campi, poi la si stampa.'],['e','f','close va per ultima, quando hai finito di leggere.']]},
+ {id:'pz2',ctx:'Magazzino',title:'Aggiungere il prodotto P006',ok:'È il programma di scrittura della lezione 9.',lines:[
+   {id:'a',t:'prodotto = ["P006", "calze", "calze di cotone", "3.50€"]'},{id:'b',t:'p = open("magazzino.csv", "a")'},{id:'c',t:'prodotto = ",".join(prodotto)'},{id:'d',t:'prodotto = prodotto + "\\n"'},{id:'e',t:'p.write(prodotto)'},{id:'f',t:'p.close()'}],
+   cons:[['a','c','Il record deve esistere prima di poterlo unire con join.'],['c','d','Prima si unisce con join (lista → stringa), poi si aggiunge "\\n". Non si può sommare una lista e una stringa.'],['d','e','Prima si aggiunge l\'EOL, poi si scrive con write.'],['b','e','Prima di scrivere devi aprire il file.'],['e','f','close va per ultima.']]},
+ {id:'pz3',ctx:'Diario · .txt',title:'Contare le frasi di diario.txt',ok:'Con il file di esempio il programma stampa 3.',lines:[
+   {id:'a',t:'p = open("diario.txt", "r")'},{id:'b',t:'conta = 0'},{id:'c',t:'for riga in p:'},{id:'d',t:'    conta = conta + 1'},{id:'e',t:'p.close()'},{id:'f',t:'print(conta)'}],
+   cons:[['a','c','Prima di leggere devi aprire il file.'],['b','c','Il contatore deve valere 0 prima del ciclo: dentro il ciclo viene solo aumentato.'],['c','d','La riga con il rientro sta dentro il ciclo for: deve venire dopo for.'],['d','e','Chiudi il file solo dopo aver letto tutte le righe.'],['d','f','Stampa il totale quando il ciclo è finito.']]},
+ {id:'pz4',ctx:'Voti',title:'La media della classe',ok:'Con i voti di esempio il programma stampa 7.75.',lines:[
+   {id:'a',t:'p = open("voti.csv", "r")'},{id:'b',t:'somma = 0'},{id:'c',t:'n = 0'},{id:'d',t:'for riga in p:'},{id:'e',t:'    campi = riga.strip("\\n").split(",")'},{id:'f',t:'    somma = somma + float(campi[2])'},{id:'g',t:'    n = n + 1'},{id:'h',t:'p.close()'},{id:'i',t:'print(somma / n)'}],
+   cons:[['a','d','Prima di leggere devi aprire il file.'],['b','d','somma deve valere 0 prima del ciclo.'],['c','d','Anche n deve valere 0 prima del ciclo.'],['d','e','Le righe con il rientro stanno dentro il ciclo: devono venire dopo for.'],['e','f','Prima crei la lista campi, poi usi campi[2].'],['d','g','La riga con il rientro sta dentro il ciclo for.'],['f','h','Chiudi il file dopo il ciclo.'],['g','h','Chiudi il file dopo il ciclo.'],['f','i','La media si stampa alla fine, quando il ciclo ha sommato tutti i voti.'],['g','i','Dividi solo dopo aver contato tutti gli alunni.']]},
+ {id:'pz5',ctx:'Classifica',title:'Creare il file con l\'intestazione',ok:'Qui "w" va bene: il file nasce da zero. Ora ha l\'intestazione e due giocatori.',lines:[
+   {id:'a',t:'p = open("punteggi.csv", "w")'},{id:'b',t:'p.write("giocatore,punti\\n")'},{id:'c',t:'p.write("Luca,120\\n")'},{id:'d',t:'p.write("Sara,95\\n")'},{id:'e',t:'p.close()'}],
+   cons:[['a','b','Per scrivere devi prima aprire il file.'],['b','c','L\'intestazione è la prima riga del file: va scritta prima dei dati.'],['b','d','L\'intestazione è la prima riga del file: va scritta prima dei dati.'],['c','e','close va per ultima.'],['d','e','close va per ultima.']]},
+ {id:'pz6',ctx:'Rubrica',title:'Cercare un numero di telefono',ok:'Cercando "Marco" il programma stampa 3331234567.',lines:[
+   {id:'a',t:'cerca = "Marco"'},{id:'b',t:'p = open("rubrica.csv", "r")'},{id:'c',t:'for riga in p:'},{id:'d',t:'    campi = riga.strip("\\n").split(",")'},{id:'e',t:'    if campi[0] == cerca:'},{id:'f',t:'        print(campi[2])'},{id:'g',t:'p.close()'}],
+   cons:[['a','c','La variabile cerca va definita prima del ciclo che la usa.'],['b','c','Prima apri il file, poi lo leggi con for.'],['c','d','La riga con il rientro sta dentro il ciclo for.'],['d','e','Prima crei la lista campi, poi la confronti nell\'if.'],['e','f','Il print con il doppio rientro sta dentro l\'if: va dopo la riga con if.'],['f','g','close va per ultima.']]}
+];
+function puzDraw(pz,root){
+  var st=pz.state;
+  var avail=pz.lines.filter(function(l){return st.placed.indexOf(l.id)<0});
+  root.innerHTML='<h4 class="ph">'+esc(pz.title)+'<span class="ctx">'+esc(pz.ctx)+'</span>'+(P.puzzles[pz.id]?' ✓':'')+'</h4><div class="pz">'+
+   '<div class="pzbox"><h4>Righe disponibili</h4>'+avail.map(function(l){return '<button class="pl" data-add="'+l.id+'">'+esc(l.t)+'</button>'}).join('')+(avail.length?'':'<span class="sub">Hai usato tutte le righe.</span>')+'</div>'+
+   '<div class="pzbox"><h4>Il tuo programma</h4>'+st.placed.map(function(id){var l=pz.lines.filter(function(x){return x.id===id})[0];return '<button class="pl'+(st.mark&&st.mark[id]?' '+st.mark[id]:'')+'" data-del="'+id+'">'+esc(l.t)+'</button>'}).join('')+(st.placed.length?'':'<span class="sub">Tocca le righe nell\'ordine giusto.</span>')+'</div></div>'+
+   '<div class="row"><button class="btn" data-chk>Controlla</button><button class="btn ghost" data-clr>Azzera</button></div><div aria-live="polite" data-msg>'+(st.msg||'')+'</div>';
+}
+function puzInit(){
+  var host=$('#puzzles');host.innerHTML='';
+  PUZ.forEach(function(pz){
+    pz.state={placed:[],msg:'',mark:null};
+    pz.lines=shuffle(pz.lines);
+    var root=document.createElement('div');host.appendChild(root);
+    puzDraw(pz,root);
+    root.addEventListener('click',function(e){
+      var st=pz.state,b;
+      if((b=e.target.closest('[data-add]'))){st.placed.push(b.dataset.add);st.msg='';st.mark=null;puzDraw(pz,root);return}
+      if((b=e.target.closest('[data-del]'))){st.placed.splice(st.placed.indexOf(b.dataset.del),1);st.msg='';st.mark=null;puzDraw(pz,root);return}
+      if(e.target.closest('[data-clr]')){st.placed=[];st.msg='';st.mark=null;puzDraw(pz,root);return}
+      if(e.target.closest('[data-chk]')){
+        if(st.placed.length<pz.lines.length){st.msg='<div class="fb bad">Mancano ancora delle righe: usale tutte.</div>';st.mark=null;puzDraw(pz,root);return}
+        var bad=[],mark={};
+        pz.cons.forEach(function(c){if(st.placed.indexOf(c[0])>st.placed.indexOf(c[1])){if(bad.indexOf(c[2])<0)bad.push(c[2]);mark[c[0]]='wrong';mark[c[1]]='wrong'}});
+        if(bad.length){st.mark=mark;st.msg='<div class="fb bad"><strong>Quasi.</strong><ul>'+bad.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}
+        else{
+          st.mark={};st.placed.forEach(function(id){st.mark[id]='right'});
+          st.msg='<div class="fb good"><strong>Il programma è giusto!</strong> '+esc(pz.ok)+'</div>';
+          P.puzzles[pz.id]=true;save();
+        }
+        puzDraw(pz,root);
+      }
+    });
+  });
+}
+puzInit();
+
+/* --- completa, errori, output: domande a scelta con codice --- */
+var DBG=[
+ /* completa il codice */
+ {id:'c1',k:'fill',ctx:'Rubrica',title:'Il separatore di split',code:'p = open("rubrica.csv", "r")\nfor riga in p:\n    campi = riga.strip("\\n").split(___)\n    print(campi[0])\np.close()',q:'Quale valore va al posto di ___ ?',o:['","','"\\n"','" "','""'],c:0,h:'Quale carattere separa i campi in un file CSV?',e:'I campi del CSV sono separati da virgole, quindi si usa split(","). Il programma stampa i nomi: Marco, Giulia, Luca.'},
+ {id:'c2',k:'fill',ctx:'Rubrica',title:'La fine del record',code:'contatto = ["Marco", "Rossi", "3331234567", "Bari"]\np = open("rubrica.csv", "a")\nriga = ",".join(contatto) + ___\np.write(riga)\np.close()',q:'Il record deve terminare con un a capo. Che cosa va al posto di ___ ?',o:['"\\n"','","','""','"EOF"'],c:0,h:'Come si rappresenta la fine della riga?',e:'Si aggiunge "\\n" (EOL): così la riga è completa e il record successivo andrà a capo.'},
+ {id:'c3',k:'fill',ctx:'Voti',title:'Da testo a numero',code:'p = open("voti.csv", "r")\nsomma = 0\nfor riga in p:\n    campi = riga.strip("\\n").split(",")\n    somma = somma + ___(campi[2])\np.close()',q:'Quale funzione converte la stringa del voto in un numero?',o:['float','str','len','open'],c:0,h:'Ti serve una funzione che trasformi "6.5" nel numero 6.5.',e:'float() converte la stringa in un numero con la virgola. Dal file arriva sempre testo: per calcolare devi convertire.'},
+ {id:'c4',k:'fill',ctx:'Biblioteca · oltre il libro',title:'Saltare l\'intestazione',code:'p = open("libri.csv", "r")\np.___()            # legge solo la prima riga\nconta = 0\nfor riga in p:\n    conta = conta + 1\np.close()\nprint(conta)',q:'Quale metodo legge una sola riga e porta il puntatore alla riga successiva?',o:['readline','close','split','write'],c:0,h:'Il puntatore avanza ogni volta che leggi una riga. Ti serve un metodo che ne legge una sola.',e:'readline() legge una riga e sposta il puntatore alla successiva. Usato prima del ciclo, salta l\'intestazione: il programma ora stampa 3. È un metodo in più rispetto al libro, utile da conoscere.'},
+ {id:'c5',k:'fill',ctx:'Diario · .txt',title:'Stampare senza righe vuote',code:'p = open("diario.txt", "r")\nfor riga in p:\n    print(riga.___("\\n"))\np.close()',q:'Quale metodo toglie l\'EOL, così print non lascia righe vuote?',o:['strip','split','join','write'],c:0,h:'Quale metodo hai usato per togliere "\\n" dalle righe del CSV?',e:'print aggiunge già un a capo. Senza strip("\\n") ogni frase sarebbe seguita da una riga vuota.'},
+ /* trova l'errore */
+ {id:'d10',k:'err',ctx:'Voti',title:'TypeError nella somma',code:'p = open("voti.csv", "r")\nsomma = 0\nfor riga in p:\n    campi = riga.strip("\\n").split(",")\n    somma = somma + campi[2]\np.close()\n\n# TypeError: unsupported operand type(s) for +: \'int\' and \'str\'',q:'Perché Python segnala il TypeError?',o:['campi[2] è una stringa e non si somma a un numero: serve float()','somma non è stata chiusa con close()','Il file è aperto in modalità "w"','split ha restituito un numero intero'],c:0,h:'Che tipo di dato è ciò che leggi da un file?',e:'Tutto ciò che si legge da un file è testo. Prima di calcolare devi convertire: float(campi[2]) oppure int(campi[2]).'},
+ {id:'d11',k:'err',ctx:'Rubrica',title:'IndexError dopo split',code:'riga = "Marco,Rossi,3331234567,Bari"\ncampi = riga.split(";")\nprint(campi[1])\n\n# IndexError: list index out of range',q:'Perché c\'è un IndexError?',o:['Il file usa la virgola, ma split divide sul punto e virgola: la lista ha un solo elemento','Gli indici delle liste partono da 1','La riga è vuota','Manca strip("\\n")'],c:0,h:'Quanti elementi ha la lista campi? Il separatore di split è quello del file?',e:'split(";") non trova nessun ";" e restituisce una lista con un solo elemento, la riga intera. Il separatore di split deve essere lo stesso del file: la virgola.'},
+ {id:'d12',k:'err',ctx:'Diario · .txt',title:'Il diario ha una sola frase',code:'frase = "Oggi ho studiato i file."\np = open("diario.txt", "w")\np.write(frase + "\\n")\np.close()\n\n# dopo ogni esecuzione il diario contiene una sola frase',q:'Come fai a non perdere le frasi dei giorni precedenti?',o:['Apri il file con "a" invece di "w"','Aggiungi p.close() due volte','Togli "\\n" dalla frase','Apri il file con "r"'],c:0,h:'Ripensa alle tre modalità: quale scrive in fondo al file?',e:'"w" sovrascrive il file a ogni esecuzione. Con "a" la nuova frase viene scritta in fondo e le vecchie restano.'},
+ {id:'d13',k:'err',ctx:'Biblioteca',title:'Un libro in più',code:'p = open("libri.csv", "r")\nconta = 0\nfor riga in p:\n    conta = conta + 1\np.close()\nprint(conta)\n\n# stampa 4, ma i libri sono 3',q:'Perché il programma stampa 4?',o:['Conta anche la riga di intestazione','Il ciclo legge ogni riga due volte','strip aggiunge una riga','close conta una riga in più'],c:0,h:'Che cosa contiene la prima riga di un CSV?',e:'La prima riga di libri.csv è l\'intestazione (id,titolo,autore,anno), non un libro. Il ciclo la conta come tutte le altre: si può togliere 1 al risultato oppure saltare la prima riga.'},
+ {id:'d14',k:'err',ctx:'Temperature',title:'Il massimo sbagliato',code:'temperature = ["9", "25", "31"]   # valori letti da un file\nprint(max(temperature))\n\n# stampa 9',q:'Perché stampa 9 e non 31?',o:['I valori sono stringhe: si confrontano come testo e "9" viene dopo "3"','max funziona solo con le liste di liste','Il valore 31 è fuori dalla lista','Manca strip("\\n")'],c:0,h:'Di che tipo sono i valori letti da un file?',e:'Dal file arrivano stringhe. Confrontate come testo, "9" è maggiore di "31" perché si guarda un carattere alla volta. Converti con int() prima di confrontare.'},
+ {id:'d18',k:'err',ctx:'Classifica',title:'TypeError con il +',code:'punti = 120\np = open("punteggi.csv", "a")\np.write("Luca," + punti + "\\n")\np.close()\n\n# TypeError: can only concatenate str (not "int") to str',q:'Come si corregge?',o:['Con str(punti): "Luca," + str(punti) + "\\n"','Con float("Luca")','Aprendo il file con "w"','Togliendo la virgola'],c:0,h:'Quali tipi di dato stai sommando con +?',e:'Il + non unisce una stringa e un numero. Converti il numero con str() prima di unirlo, come per il prezzo.'},
+ {id:'d1',k:'err',ctx:'Magazzino',title:'Dove sono finiti i prodotti vecchi?',code:'p = open("magazzino.csv", "w")\nfor prodotto in prodotti:\n    p.write(",".join(prodotto) + "\\n")\np.close()',q:'Dopo l\'esecuzione il file contiene solo i prodotti nuovi. Perché?',o:['La modalità "w" sovrascrive il file','Manca p.close()','Manca il separatore','Il file era già aperto'],c:0,h:'Che cosa fa "w" con il contenuto esistente?',e:'"w" cancella il contenuto esistente. Per aggiungere ai vecchi prodotti serve "a".'},
+ {id:'d2',k:'err',ctx:'Magazzino',title:'TypeError nella scrittura',code:'prodotto = ["P006", "calze", "calze di cotone", "3.50€"]\np = open("magazzino.csv", "a")\np.write(prodotto)\np.close()',q:'Python segnala un TypeError. Qual è il problema?',o:['write vuole una stringa, ma prodotto è una lista','La modalità "a" non permette di scrivere','Il simbolo € non è ammesso','Manca la riga p.close() prima di write'],c:0,h:'Che tipo di dato accetta write? E prodotto, di che tipo è?',e:'Prima di scrivere bisogna impacchettare il record: ",".join(prodotto) + "\\n".'},
+ {id:'d3',k:'err',ctx:'Magazzino',title:'Il prezzo è un numero',code:'prodotto = ["P006", "calze", "calze di cotone", 3.5]\nprodotto = ",".join(prodotto)',q:'Errore: expected str instance, float found. Come si corregge?',o:['Convertendo il prezzo con str(3.5)','Aggiungendo "\\n" alla fine','Aprendo il file con "w"','Usando split invece di join'],c:0,h:'Quale tipo di dati accetta join? E l\'ultimo elemento, di che tipo è?',e:'join lavora solo con stringhe: str(3.5) o str(3.5) + "€" risolve il problema.'},
+ {id:'d4',k:'err',ctx:'Magazzino',title:'Un \\n di troppo',code:'p = open("magazzino.csv", "r")\nfor riga in p:\n    riga = riga.split(",")\n    print(riga)\np.close()\n\n# stampa:\n# [\'P001\', \'maglietta\', \'t-shirt di colore blu\', \'8.50€\\n\']',q:'Perché l\'ultimo campo finisce con \\n?',o:['Manca riga.strip("\\n") prima di split','split aggiunge sempre \\n','Il file è in modalità "a"','print aggiunge \\n ai campi'],c:0,h:'Guarda l\'ultimo campo stampato: che cosa c\'è dopo il prezzo?',e:'La riga letta termina con l\'EOL. Va tolto con strip("\\n") prima di dividere in campi.'},
+ {id:'d5',k:'err',ctx:'Magazzino',title:'Prodotti sulla stessa riga',code:'for prodotto in prodotti:\n    prodotto = ",".join(prodotto)\n    p.write(prodotto)\n\n# nel file:\n# P004,scarpe,mocassini marroni,68.50€P005,cintura,cintura di pelle,37.60€',q:'I due prodotti finiscono sulla stessa riga. Che cosa manca?',o:['Aggiungere "\\n" a ogni record prima di write','Aprire il file con "r"','Chiudere il file prima del ciclo','Convertire i campi in numeri'],c:0,h:'Dove finisce il primo record? Che cosa dovrebbe separarlo dal secondo?',e:'Senza "\\n" non c\'è nessun EOL tra un record e l\'altro: ogni record deve terminare con "\\n".'},
+ {id:'d6',k:'err',ctx:'Magazzino',title:'FileNotFoundError',code:'p = open("magazzino.csv", "r")\n\n# FileNotFoundError: [Errno 2] No such file or directory',q:'Perché Python solleva questa eccezione?',o:['Con "r" il file deve già esistere','La modalità "r" cancella i file','Il nome contiene una virgola','Manca p.close()'],c:0,h:'Che cosa dice la tabella delle modalità su "r" quando il file non c\'è?',e:'"r" non crea mai il file. "a" e "w" invece lo creano se non c\'è.'},
+ /* prevedi l'output */
+ {id:'d15',k:'out',ctx:'Rubrica',title:'Che cosa stampa? (1)',code:'riga = "Marco,Rossi,3331234567,Bari\\n"\ncampi = riga.strip("\\n").split(",")\nprint(campi[1], campi[3])',q:'Che cosa viene stampato?',o:['Rossi Bari','Marco Rossi','Rossi 3331234567','Bari Rossi'],c:0,h:'Conta da 0: nome, cognome, telefono, città.',e:'campi[1] è il cognome e campi[3] è la città. print li separa con uno spazio.'},
+ {id:'d16',k:'out',ctx:'Voti',title:'Che cosa stampa? (2)',code:'riga = "Anna,informatica,8\\n"\ncampi = riga.strip("\\n").split(",")\nprint(campi[2] + campi[2])',q:'Che cosa viene stampato?',o:['88','16','8','Errore'],c:0,h:'campi[2] è un numero o una stringa?',e:'campi[2] è la stringa "8": sommare due stringhe le unisce, quindi "88". Per sommare i numeri serve float(campi[2]).'},
+ {id:'d17',k:'out',ctx:'Voti',title:'Che cosa stampa? (3)',code:'voto = "7.5"\nprint(float(voto) * 2)',q:'Che cosa viene stampato?',o:['15.0','7.57.5','15','Errore'],c:0,h:'float converte la stringa in un numero con la virgola.',e:'float("7.5") è il numero 7.5. Moltiplicato per 2 dà 15.0: Python scrive il risultato come numero decimale.'},
+ {id:'d7',k:'out',ctx:'Magazzino',title:'Che cosa stampa? (4)',code:'riga = "P003,jeans,jeans slim fit,11.95€\\n"\nriga = riga.strip("\\n")\nriga = riga.split(",")\nprint(riga[3])',q:'Che cosa viene stampato?',o:['11.95€','jeans','P003','11.95€\\n'],c:0,h:'Conta i campi partendo da 0.',e:'riga[3] è il quarto campo, cioè il prezzo. Il \\n è già stato tolto da strip.'},
+ {id:'d8',k:'out',ctx:'Magazzino',title:'Che cosa stampa? (5)',code:'campi = ["P007", "sciarpa", "sciarpa di lana", "9.90€"]\nprint(",".join(campi))',q:'Che cosa viene stampato?',o:['P007,sciarpa,sciarpa di lana,9.90€','[\'P007\', \'sciarpa\', \'sciarpa di lana\', \'9.90€\']','P007 sciarpa sciarpa di lana 9.90€','P007;sciarpa;sciarpa di lana;9.90€'],c:0,h:'join restituisce una lista o una stringa?',e:'join unisce i campi con la virgola e restituisce una stringa, non una lista.'},
+ {id:'d9',k:'out',ctx:'Magazzino',title:'Che cosa stampa? (6)',code:'riga = "codice,nome,descrizione,prezzo".split(",")\nprint(len(riga))',q:'Che cosa viene stampato?',o:['4','1','3','30'],c:0,h:'Quanti campi ci sono tra le virgole? Contali.',e:'split(",") produce una lista di 4 campi, e len conta gli elementi della lista.'}
+];
+var KINDS={err:'#debugs',fill:'#clozes',out:'#preds'};
+function mcInit(){
+  Object.keys(KINDS).forEach(function(k){
+    var host=$(KINDS[k]);
+    host.innerHTML=DBG.filter(function(d){return d.k===k}).map(function(d){
+      var ord=shuffle(d.o.map(function(_,i){return i}));
+      return '<div class="dbg'+(P.debug[d.id]?' done':'')+'" data-id="'+d.id+'"><h3>'+esc(d.title)+'<span class="ctx">'+esc(d.ctx)+'</span></h3><pre class="code" data-hl>'+esc(d.code)+'</pre><p><strong>'+fmt(d.q)+'</strong></p><div class="opts">'+
+       ord.map(function(j,n){return '<button class="opt" data-j="'+j+'"><span class="ol">'+'ABCD'[n]+'</span><span>'+fmt(d.o[j])+'</span></button>'}).join('')+
+       '</div><div class="row"><button class="btn ghost" data-hint>Mostra il suggerimento</button></div><div data-hintbox></div><div data-fb aria-live="polite"></div></div>';
+    }).join('');
+    $$('pre[data-hl]',host).forEach(renderCode);
+  });
+  $$('.dbg').forEach(function(box){
+    var d=DBG.filter(function(x){return x.id===box.dataset.id})[0];
+    $('[data-hint]',box).addEventListener('click',function(){
+      $('[data-hintbox]',box).innerHTML='<div class="hintbox"><strong>Suggerimento.</strong> '+fmt(d.h)+'</div>';this.hidden=true;
+    });
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('.opt');if(!b||b.disabled)return;
+      var j=+b.dataset.j;
+      if(j===d.c){$$('.opt',box).forEach(function(x){x.disabled=true});b.classList.add('good');$('[data-fb]',box).innerHTML='<div class="fb good"><strong>Giusto!</strong> '+fmt(d.e)+'</div>';$('[data-hint]',box).hidden=true;P.debug[d.id]=true;box.classList.add('done');save()}
+      else{b.classList.add('bad');b.disabled=true;$('[data-fb]',box).innerHTML='<div class="fb bad"><strong>Non proprio.</strong> Rileggi il codice riga per riga e prova un\'altra risposta. Se serve, apri il suggerimento.</div>'}
+    });
+    if(P.debug[d.id]){$$('.opt',box).forEach(function(x){x.disabled=true;if(+x.dataset.j===d.c)x.classList.add('good')});$('[data-hint]',box).hidden=true;$('[data-fb]',box).innerHTML='<div class="fb good"><strong>Già fatta.</strong> '+fmt(d.e)+'</div>'}
+  });
+}
+mcInit();
+
+/* --- mini-progetti: scrivi tu il codice --- */
+var PRJ=[
+ {id:'pj1',ctx:'Rubrica',title:'Stampa la rubrica',file:{name:'rubrica.csv',lines:FILES[0].lines},task:'Leggi `rubrica.csv` e stampa, per ogni riga, nome, cognome e telefono separati da un trattino, come nell\'esempio. Stampa anche l\'intestazione.',ol:'Output atteso',out:'nome cognome - telefono\nMarco Rossi - 3331234567\nGiulia Verdi - 3479876543\nLuca Bianchi - 3205550123',
+  sol:'p = open("rubrica.csv", "r")\nfor riga in p:\n    campi = riga.strip("\\n").split(",")\n    print(campi[0], campi[1], "-", campi[2])\np.close()',
+  crit:['Apro il file in modalità "r"','Tolgo l\'EOL con strip("\\n") e divido con split(",")','Stampo nome, cognome e telefono (indici 0, 1 e 2)','Chiudo il file con close()']},
+ {id:'pj2',ctx:'Rubrica',title:'Aggiungi un contatto',file:{name:'rubrica.csv',lines:FILES[0].lines},task:'Aggiungi in fondo a `rubrica.csv` il contatto Sara Neri, telefono 3398887766, città Torino. I contatti già presenti devono restare.',ol:'Risultato atteso',out:'rubrica.csv ha una riga in più, in fondo:\nSara,Neri,3398887766,Torino',
+  sol:'contatto = ["Sara", "Neri", "3398887766", "Torino"]\np = open("rubrica.csv", "a")\nriga = ",".join(contatto) + "\\n"\np.write(riga)\np.close()',
+  crit:['Uso la modalità "a" e non "w"','Impacchetto il record con ",".join(...)','Aggiungo "\\n" prima di write','Chiudo il file con close()']},
+ {id:'pj3',ctx:'Voti',title:'La media dei voti',file:{name:'voti.csv',lines:FILES[1].lines},task:'Leggi `voti.csv` (non ha l\'intestazione) e stampa la media dei voti. Ricorda che dal file arrivano stringhe.',ol:'Output atteso',out:'7.75',
+  sol:'p = open("voti.csv", "r")\nsomma = 0\nn = 0\nfor riga in p:\n    campi = riga.strip("\\n").split(",")\n    somma = somma + float(campi[2])\n    n = n + 1\np.close()\nprint(somma / n)',
+  crit:['Parto da somma = 0 e n = 0 prima del ciclo','Converto campi[2] con float()','Stampo la media dopo il ciclo, dividendo somma per n','Chiudo il file con close()']},
+ {id:'pj4',ctx:'Classifica',title:'Aggiungi un giocatore',file:{name:'punteggi.csv',lines:FILES[4].lines},task:'La variabile `punti = 150` contiene i punti di Elisa. Aggiungi a `punteggi.csv` la riga di Elisa con i suoi punti, senza perdere gli altri giocatori.',ol:'Risultato atteso',out:'punteggi.csv ha una riga in più, in fondo:\nElisa,150',
+  sol:'punti = 150\np = open("punteggi.csv", "a")\nriga = "Elisa," + str(punti) + "\\n"\np.write(riga)\np.close()',
+  crit:['Apro il file con "a" per non perdere i giocatori già presenti','Converto punti con str() prima di unirlo alla stringa','Termino la riga con "\\n"','Chiudo il file con close()']}
+];
+function prjInit(){
+  var host=$('#projects');
+  host.innerHTML=PRJ.map(function(pj){
+    return '<div class="card prj" data-id="'+pj.id+'"><h3>'+esc(pj.title)+'<span class="ctx">'+esc(pj.ctx)+'</span></h3>'+
+      '<div class="prj-grid"><div>'+stripHTML({name:pj.file.name,lines:pj.file.lines})+'</div><div><p>'+fmt(pj.task)+'</p><div class="out"><span class="lab">'+esc(pj.ol)+'</span>'+esc(pj.out)+'</div></div></div>'+
+      '<label class="lbl" for="ta-'+pj.id+'">Il tuo codice</label><textarea id="ta-'+pj.id+'" class="ta" rows="7" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Scrivi qui il tuo programma"></textarea>'+
+      '<div class="row" style="margin-top:.6rem"><button class="btn ghost" data-sol>Mostra una soluzione</button></div><div data-solbox></div></div>';
+  }).join('');
+  $$('.prj').forEach(function(card){
+    var pj=PRJ.filter(function(x){return x.id===card.dataset.id})[0];
+    if(P.proj[pj.id])card.classList.add('done');
+    var btn=$('[data-sol]',card),box=$('[data-solbox]',card);
+    btn.addEventListener('click',function(){
+      if(box.innerHTML){box.innerHTML='';btn.textContent='Mostra una soluzione';return}
+      box.innerHTML='<p class="sub">Ci sono più soluzioni giuste: conta che il tuo programma faccia le stesse cose.</p><pre class="code" data-hl data-ln>'+esc(pj.sol)+'</pre>'+
+        '<p><strong>Spunta ciò che hai fatto anche tu:</strong></p><div class="crit">'+pj.crit.map(function(c,i){return '<label class="cr"><input type="checkbox" id="cr-'+pj.id+'-'+i+'"'+(P.proj[pj.id]?' checked':'')+'><span>'+fmt(c)+'</span></label>'}).join('')+'</div><div data-pfb aria-live="polite"></div>';
+      btn.textContent='Nascondi la soluzione';
+      $$('pre[data-hl]',box).forEach(renderCode);
+      var boxes=$$('input[type=checkbox]',box),fb=$('[data-pfb]',box);
+      boxes.forEach(function(cb){cb.addEventListener('change',function(){
+        var n=boxes.filter(function(x){return x.checked}).length;
+        if(n===boxes.length){P.proj[pj.id]=true;card.classList.add('done');save();fb.innerHTML='<div class="fb good"><strong>Ottimo lavoro!</strong> Il tuo programma fa tutto quello che serve.</div>'}
+        else{fb.innerHTML='<div class="fb">Hai spuntato '+n+' punti su '+boxes.length+'. Per gli altri, rileggi la soluzione e correggi il tuo codice.</div>'}
+      })});
+    });
+  });
+}
+prjInit();
+
+/* --- filtri e conteggi --- */
+var SF=[['all','Tutte'],['ordina','Ordina il codice'],['completa','Completa il codice'],['errori','Trova l\'errore'],['output','Prevedi l\'output'],['progetti','Mini-progetti']];
+var sfCur='all';
+function sfDraw(){
+  var by={fill:'completa',err:'errori',out:'output'};
+  var cnt={
+    ordina:[PUZ.filter(function(p){return P.puzzles[p.id]}).length,PUZ.length],
+    progetti:[PRJ.filter(function(p){return P.proj[p.id]}).length,PRJ.length]
+  };
+  Object.keys(by).forEach(function(k){
+    var l=DBG.filter(function(d){return d.k===k});
+    cnt[by[k]]=[l.filter(function(d){return P.debug[d.id]}).length,l.length];
+  });
+  var tot=[0,0];
+  Object.keys(cnt).forEach(function(k){tot[0]+=cnt[k][0];tot[1]+=cnt[k][1]});
+  $('#sf-filters').innerHTML=SF.map(function(s){
+    var c=s[0]==='all'?tot:cnt[s[0]];
+    return '<button class="chip'+(sfCur===s[0]?' on':'')+'" data-sf="'+s[0]+'">'+esc(s[1])+' · '+c[0]+'/'+c[1]+'</button>';
+  }).join('');
+  ['ordina','completa','errori','output','progetti'].forEach(function(n){$('#sf-'+n).hidden=!(sfCur==='all'||sfCur===n)});
+  $('#sf-total').textContent=tot[1];
+  return tot;
+}
+$('#sf-filters').addEventListener('click',function(e){var b=e.target.closest('[data-sf]');if(!b)return;sfCur=b.dataset.sf;sfDraw()});
+
+/* ---------- badge, preferenze, reset ---------- */
+function count(o){return Object.keys(o).filter(function(k){return o[k]}).length}
+function badges(){
+  $('#b-teoria').textContent=count(P.lessons)+'/'+LESSONS.length;
+  $('#b-flashcard').textContent=FC.filter(function(c){return P.cards[c.id]==='k'}).length+'/'+FC.length;
+  $('#b-test').textContent=P.quizBest+'/20';
+  var sft=sfDraw();$('#b-sfide').textContent=sft[0]+'/'+sft[1];
+  fcFilters();
+}
+function prefs(){
+  document.documentElement.setAttribute('data-big',P.big?'1':'0');
+  document.documentElement.setAttribute('data-space',P.space?'1':'0');
+  $('#pref-big').setAttribute('aria-pressed',P.big?'true':'false');
+  $('#pref-space').setAttribute('aria-pressed',P.space?'true':'false');
+}
+$('#pref-big').addEventListener('click',function(){P.big=!P.big;prefs();save()});
+$('#pref-space').addEventListener('click',function(){P.space=!P.space;prefs();save()});
+var rt=null;
+$('#reset-all').addEventListener('click',function(){
+  var b=this;
+  if(!rt){b.textContent='Sicuro? Tocca di nuovo per azzerare';rt=setTimeout(function(){b.textContent='Azzera i progressi';rt=null},4000);return}
+  clearTimeout(rt);rt=null;b.textContent='Azzera i progressi';
+  P={lessons:{},cards:{},quizBest:0,puzzles:{},debug:{},proj:{},big:P.big,space:P.space};save();
+  mapDraw();fcBuild();fcDraw();qzIntro();puzInit();mcInit();prjInit();
+  $$('.lesson').forEach(function(sec){var box=$('.check',sec);if(!box)return;$$('.opt',box).forEach(function(x){x.disabled=false;x.classList.remove('good','bad')});$('.fb-slot',box).innerHTML=''});
+});
+
+/* ---------- navigazione tra sezioni ---------- */
+var VIEWS=['teoria','simulatore','flashcard','test','sfide'];
+function show(v){
+  if(VIEWS.indexOf(v)<0)v='teoria';
+  VIEWS.forEach(function(n){$('#view-'+n).hidden=n!==v});
+  $$('.tab').forEach(function(b){b.setAttribute('aria-current',b.dataset.view===v?'page':'false')});
+  stopAll();
+}
+$$('.tab').forEach(function(b){b.addEventListener('click',function(){
+  var v=b.dataset.view;
+  if(location.hash.slice(1)===v){show(v)}else{location.hash=v}
+  window.scrollTo({top:0,behavior:'auto'});
+})});
+$$('[data-goto]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.goto;window.scrollTo({top:0,behavior:'auto'})})});
+window.addEventListener('hashchange',function(){show(location.hash.slice(1))});
+
+prefs();mapDraw();badges();
+show(location.hash.slice(1)||'teoria');
+})();
+</script>
+
+</body></html>
